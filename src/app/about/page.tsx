@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import {
   GraduationCap,
   Briefcase,
@@ -56,7 +57,16 @@ export default function AboutPage() {
           </div>
 
           {/* Quick Facts Card */}
-          <div className="rounded-xl border border-white/[0.08] bg-[#141B2B]/90 p-6 space-y-4 font-mono text-xs">
+          <div className="rounded-xl border border-white/[0.08] bg-[#141B2B]/90 p-5 space-y-4 font-mono text-xs">
+            <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg border border-white/[0.1] bg-[#080B12]">
+              <Image
+                src="/images/brand/abdulganiyyu-portrait.jpg"
+                alt={siteConfig.name}
+                fill
+                sizes="(max-width: 768px) 100vw, 320px"
+                className="object-cover object-top"
+              />
+            </div>
             <h4 className="text-sm font-bold text-[#F5F7FA] pb-2 border-b border-white/[0.06] flex items-center gap-2">
               <Terminal className="h-4 w-4 text-cyan-400" />
               <span>Identity Snapshot</span>
