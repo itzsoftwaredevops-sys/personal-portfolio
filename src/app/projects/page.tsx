@@ -10,9 +10,9 @@ import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 const categories = [
   "All",
   "Blockchain / Web3",
-  "Smart Contracts",
+  "Web3 Buildathon",
+  "Web3 Hackathon",
   "Open Source",
-  "Developer Tools",
 ] as const;
 
 type CategoryFilter = (typeof categories)[number];

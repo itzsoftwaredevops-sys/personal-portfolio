@@ -2,7 +2,14 @@ export interface Project {
   slug: string;
   name: string;
   tagline: string;
-  category: "Full-Stack" | "Blockchain / Web3" | "Smart Contracts" | "Open Source" | "Developer Tools";
+  category:
+    | "Full-Stack"
+    | "Blockchain / Web3"
+    | "Smart Contracts"
+    | "Open Source"
+    | "Developer Tools"
+    | "Web3 Buildathon"
+    | "Web3 Hackathon";
   subCategory: string;
   status: "Live & Deployed" | "Completed Protocol" | "Active Research" | "Open Source Contributions";
   summary: string;
@@ -248,8 +255,8 @@ export const projects: Project[] = [
     slug: "blockdag-intentx",
     name: "BlockDAG IntentX Protocol",
     tagline: "Decentralized intent-based systems & protocol engineering.",
-    category: "Smart Contracts",
-    subCategory: "Protocol Engineering & Intent Architecture",
+    category: "Web3 Buildathon",
+    subCategory: "Blockchain / Protocol Engineering",
     status: "Completed Protocol",
     summary:
       "A protocol development project focused on decentralized intent-based systems and protocol architecture on BlockDAG. Ranked on Wave 1 leaderboard with an official score of 74.0/100 (position 13th to 14th).",
@@ -335,8 +342,8 @@ export const projects: Project[] = [
     slug: "ciphermesh-ominimesh",
     name: "CipherMesh / OminiMesh",
     tagline: "Decentralized mesh networks and private distributed pipelines.",
-    category: "Developer Tools",
-    subCategory: "Decentralized Systems & Networking",
+    category: "Web3 Hackathon",
+    subCategory: "Decentralized Systems",
     status: "Active Research",
     summary:
       "An engineering exploration into decentralized mesh topologies, peer-to-peer relaying, and cryptographic data routing for censorship-resistant communication pipelines.",

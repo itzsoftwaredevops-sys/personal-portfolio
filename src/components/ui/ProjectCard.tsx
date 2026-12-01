@@ -40,7 +40,7 @@ export function ProjectCard({ project, featuredLayout = false }: ProjectCardProp
         <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="cyan">{project.category}</Badge>
-            <span className="text-xs font-mono text-[#9CA8BA]/80 hidden sm:inline">
+            <span className="text-xs font-mono text-[#9CA8BA]/90">
               {project.subCategory}
             </span>
           </div>
