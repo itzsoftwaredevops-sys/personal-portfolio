@@ -27,6 +27,81 @@ html {
   scroll-behavior: smooth;
 }
 
+body {
+  background-color: #080b12;
+  color: #f5f7fa;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Background grid effect */
+.bg-grid-pattern {
+  background-size: 44px 44px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+}
+
+/* Radial ambient glows */
+.ambient-glow-blue {
+  background: radial-gradient(circle 540px at 50% 10%, rgba(59, 130, 246, 0.13), transparent 70%);
+}
+
+.ambient-glow-cyan {
+  background: radial-gradient(circle 420px at 82% 20%, rgba(34, 211, 238, 0.09), transparent 70%);
+}
+
+/* Smooth GPU-composited infinite marquee for tech stacks */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-scroll 26s linear infinite;
+}
+
+.animate-marquee-slow {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-scroll 38s linear infinite;
+}
+
+.marquee-container:hover .animate-marquee,
+.marquee-container:hover .animate-marquee-slow,
+.group:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+/* Specular top border sheen for elevated dark cards */
+.card-specular {
+  position: relative;
+}
+
+.card-specular::before {
+  content: "";
+  position: absolute;
+  inset-inline: 12%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.35), transparent);
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -38,31 +113,12 @@ html {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-body {
-  background-color: #080b12;
-  color: #f5f7fa;
-  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  overflow-x: hidden;
-  min-height: 100vh;
-}
-
-/* Background grid effect */
-.bg-grid-pattern {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-}
-
-/* Radial ambient glows */
-.ambient-glow-blue {
-  background: radial-gradient(circle 500px at 50% 10%, rgba(59, 130, 246, 0.12), transparent 70%);
-}
-
-.ambient-glow-cyan {
-  background: radial-gradient(circle 400px at 80% 20%, rgba(34, 211, 238, 0.08), transparent 70%);
+  .animate-marquee,
+  .animate-marquee-slow {
+    animation: none !important;
+    flex-wrap: wrap;
+    width: 100%;
+  }
 }
 
 /* Custom scrollbar */

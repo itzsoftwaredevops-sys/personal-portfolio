@@ -13,7 +13,7 @@ export function PersonJsonLd({ url = siteConfig.domain.current }: PersonJsonLdPr
     name: siteConfig.name,
     alternateName: siteConfig.brand,
     url: url,
-    image: `${url}/images/brand/abdulganiyyu-portrait.jpg`,
+    image: `${url}/images/brand/software-devops-logo.jpg`,
     email: `mailto:${siteConfig.email}`,
     jobTitle: siteConfig.headline,
     description: siteConfig.bio,
