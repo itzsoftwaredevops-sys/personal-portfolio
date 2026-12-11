@@ -37,22 +37,89 @@ function getEventIcon(type: string) {
   }
 }
 
+function describeEvent(type: string): string {
+  switch (type) {
+    case "PushEvent":
+      return "Pushed commits";
+    case "PullRequestEvent":
+      return "Opened / merged pull request";
+    case "CreateEvent":
+      return "Created branch or repository";
+    case "PublicEvent":
+      return "Published open-source repository";
+    case "IssueCommentEvent":
+      return "Collaborated on GitHub issue";
+    default:
+      return "Repository activity";
+  }
+}
+
 export function GitHubActivity() {
   const [data, setData] = useState<GitHubActivityData>(GITHUB_SNAPSHOT);
   const [hoveredDay, setHoveredDay] = useState<GitHubContributionDay | null>(null);
 
   useEffect(() => {
     let active = true;
-    fetch("/api/github")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json: GitHubActivityData | null) => {
-        if (active && json && Array.isArray(json.contributions) && json.contributions.length > 0) {
-          setData(json);
+    const username = GITHUB_SNAPSHOT.username;
+
+    Promise.all([
+      fetch(`https://api.github.com/users/${username}`).then((r) => (r.ok ? r.json() : null)),
+      fetch(`https://api.github.com/users/${username}/events/public?per_page=20`).then((r) =>
+        r.ok ? r.json() : null
+      ),
+    ])
+      .then(([userJson, rawEvents]) => {
+        if (!active) return;
+
+        let publicRepos = GITHUB_SNAPSHOT.publicRepos;
+        let followers = GITHUB_SNAPSHOT.followers;
+        let hasLive = false;
+
+        if (userJson && typeof userJson.public_repos === "number") {
+          publicRepos = userJson.public_repos;
+          followers = typeof userJson.followers === "number" ? userJson.followers : followers;
+          hasLive = true;
+        }
+
+        let recentEvents = GITHUB_SNAPSHOT.recentEvents;
+        if (Array.isArray(rawEvents) && rawEvents.length > 0) {
+          const seen = new Set<string>();
+          const deduped = [];
+          for (const ev of rawEvents) {
+            const repoName = ev?.repo?.name;
+            if (!repoName || ev.type === "WatchEvent") continue;
+            const key = `${ev.type}:${repoName}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            deduped.push({
+              id: String(ev.id),
+              type: String(ev.type),
+              repo: String(repoName),
+              createdAt: String(ev.created_at),
+              actionLabel: describeEvent(String(ev.type)),
+            });
+            if (deduped.length >= 6) break;
+          }
+          if (deduped.length > 0) {
+            recentEvents = deduped;
+            hasLive = true;
+          }
+        }
+
+        if (hasLive) {
+          setData((prev) => ({
+            ...prev,
+            publicRepos,
+            followers,
+            recentEvents,
+            source: "live",
+          }));
         }
       })
       .catch(() => {
         // Keep verified baseline snapshot silently
       });
+
     return () => {
       active = false;
     };

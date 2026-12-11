@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { siteConfig } from "@/data/siteConfig";
 import { blogPosts } from "@/data/blog";
 
+export const dynamic = "force-static";
+
 export async function GET() {
   const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">

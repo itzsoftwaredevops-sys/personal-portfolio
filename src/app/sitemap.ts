@@ -3,6 +3,8 @@ import { siteConfig } from "@/data/siteConfig";
 import { projects } from "@/data/projects";
 import { blogPosts } from "@/data/blog";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.domain.current;
 
