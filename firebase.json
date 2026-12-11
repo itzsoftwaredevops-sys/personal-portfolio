@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "abdulganiyyu-dev",
     "public": "out",
     "cleanUrls": true,
     "trailingSlash": false,

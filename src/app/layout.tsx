@@ -82,7 +82,7 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    google: "google946b50a9381c0964",
+    google: ["googlec4f8a539da09158f", "google946b50a9381c0964"],
   },
 };
 
