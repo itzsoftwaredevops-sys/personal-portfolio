@@ -54,8 +54,8 @@ My engineering philosophy revolves around determinism, verifiable state, securit
     linkedin: null, // Configured to null until verified profile is provided
   },
   domain: {
-    current: "https://abdulganiyyu.vercel.app",
-    recommended: ["abdulganiyyu.vercel.app", "itzsoftwaredevops.vercel.app", "abdulganiyyu.dev"],
+    current: "https://abdulganiyyu-dev.web.app",
+    recommended: ["abdulganiyyu-dev.web.app", "abdulganiyyu.dev", "abdulganiyyu.vercel.app"],
   },
   seo: {
     titleTemplate: "%s | Abdulganiyyu Mustapha Muhammad (Itz Software DevOps)",

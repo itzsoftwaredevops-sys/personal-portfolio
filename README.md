@@ -3,7 +3,7 @@
 > **Brand Identity:** ITZ SOFTWARE DEVOPS  
 > **Headline:** Software Engineer | Full-Stack Developer | Blockchain Engineer | Smart Contract Developer  
 > **Location:** Nigeria  
-> **Canonical Domain:** [`https://abdulganiyyu.vercel.app`](https://abdulganiyyu.vercel.app)  
+> **Canonical Domain:** [`https://abdulganiyyu-dev.web.app`](https://abdulganiyyu-dev.web.app)  
 > **Primary Contact:** [agmuhammadmustapha@gmail.com](mailto:agmuhammadmustapha@gmail.com)  
 
 ---
