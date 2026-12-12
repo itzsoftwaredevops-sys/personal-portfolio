@@ -18,12 +18,12 @@ import { siteConfig } from "@/data/siteConfig";
 import { projects } from "@/data/projects";
 import { skillCategories } from "@/data/skills";
 import { achievements, stellarWaveSummary } from "@/data/achievements";
-import { GITHUB_SNAPSHOT } from "@/data/github";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
 import { TechStrip } from "@/components/home/TechStrip";
 import { GitHubActivity } from "@/components/home/GitHubActivity";
+import { LiveGitHubMomentum } from "@/components/home/LiveGitHubMomentum";
 
 export default function HomePage() {
   const featuredProjects = projects.filter((p) => p.featured);
@@ -242,9 +242,7 @@ export default function HomePage() {
                 <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
                   GitHub Momentum
                 </span>
-                <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-[#F5F7FA] font-[family-name:var(--font-space-grotesk)]">
-                  {GITHUB_SNAPSHOT.totalContributions} <span className="text-base font-mono text-cyan-300 font-semibold">· {GITHUB_SNAPSHOT.publicRepos} repos</span>
-                </p>
+                <LiveGitHubMomentum />
                 <p className="mt-1 text-xs text-[#9CA8BA]">
                   Annual commits, pull requests &amp; protocol repositories
                 </p>
