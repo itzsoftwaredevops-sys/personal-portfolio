@@ -21,7 +21,7 @@ export const stellarWaveSummary = {
   allTimePoints: "21,800 pts",
   totalIssuesResolved: "105 / 105 (100%)",
   wavesCompleted: "Waves 9, 10 & 11",
-  confirmedGrants: "$46+ ($18 Wave 9, $28 Wave 10, Wave 11 TBD)",
+  confirmedGrants: "$79 ($18 Wave 9, $28 Wave 10, $33 Wave 11)",
 };
 
 export const achievements: Achievement[] = [
@@ -33,15 +33,15 @@ export const achievements: Achievement[] = [
     metric: "100% Completion (40/40)",
     dateOrWave: "Stellar Wave 11",
     pointsEarned: "10,550 pts",
-    rewardGrant: "TBD",
+    rewardGrant: "$33",
     logo: "/images/projects/drips-waves.jpg",
     logoLightBg: false,
     description:
-      "Maintained a 100% completion rate in Drips Stellar Wave 11 by resolving all 40 assigned issues within seven days, earning 10,550 points in the wave.",
+      "Maintained a 100% completion rate in Drips Stellar Wave 11 by resolving all 40 assigned issues within seven days, earning 10,550 points and a $33 reward grant.",
     verificationDetails:
-      "Delivered verified pull requests across Stellar ecosystem repositories spanning smart contracts, full-stack web features, and automated workflows. Wave 11 reward grant is currently TBD.",
+      "Delivered verified pull requests across Stellar ecosystem repositories spanning smart contracts, full-stack web features, and automated workflows.",
     relatedProjectSlug: "stellar-contributions",
-    badge: "10,550 pts • 40/40",
+    badge: "10,550 pts • $33 Grant",
   },
   {
     id: "stellar-wave-10",
@@ -81,34 +81,53 @@ export const achievements: Achievement[] = [
   },
   {
     id: "dagpulse-wave-3",
-    title: "Top 4 Placement in Wave 3",
+    title: "Overall Buildathon 5th Place (212.0/300 pts) & Wave 3 Top 4",
     category: "Hackathon / Competition",
-    context: "DAGPulse Mining DApp Competition",
-    metric: "Top 4 Placement",
-    dateOrWave: "Wave 3",
+    context: "BlockDAG Overall Buildathon Leaderboard — DAGPulse",
+    metric: "5th Overall (212.0 / 300 pts)",
+    dateOrWave: "BlockDAG Overall Buildathon",
+    pointsEarned: "212.0 / 300 pts",
+    rewardGrant: "$658",
     logo: "/images/projects/dagpulse-logo.jpg",
     logoLightBg: true,
     description:
-      "Engineered and submitted the DAGPulse Mining DApp, earning a verified Top 4 ranking in the decentralized mining application category.",
+      "Engineered and submitted the DAGPulse Mining DApp, finishing 5th on the BlockDAG Overall Wave Leaderboard with 212.0/300 points (including a Wave 3 Top 4 placement) and earning a $658 reward grant.",
     verificationDetails:
-      "Evaluated on real-time telemetry streaming responsiveness, UI/UX architecture, Web3 wallet interaction reliability, and overall engineering stability.",
+      "Evaluated across Buildathon waves on real-time telemetry streaming responsiveness, UI/UX architecture, Web3 wallet interaction reliability, and overall engineering stability.",
     relatedProjectSlug: "dagpulse-mining-dapp",
-    badge: "Top 4 Finalist",
+    badge: "5th Overall • $658 Grant",
   },
   {
     id: "blockdag-intentx-wave-1",
-    title: "Wave 1 Leaderboard Score: 74.0/100",
+    title: "Overall Buildathon 7th Place (207.0/300 pts)",
     category: "Protocol Engineering",
-    context: "BlockDAG IntentX Protocol Challenge",
-    metric: "74.0 / 100 (Pos 13th – 14th)",
-    dateOrWave: "Wave 1",
+    context: "BlockDAG Overall Buildathon Leaderboard — IntentX Protocol",
+    metric: "7th Overall (207.0 / 300 pts)",
+    dateOrWave: "BlockDAG Overall Buildathon",
+    pointsEarned: "207.0 / 300 pts",
+    rewardGrant: "$515",
     logo: "/images/projects/intentx-logo.jpg",
     logoLightBg: true,
     description:
-      "Architected and deployed protocol modules for decentralized intent-based settlement on BlockDAG, achieving a verified leaderboard score of 74.0/100 and moving from 13th to 14th position.",
+      "Architected and deployed protocol modules for decentralized intent-based settlement on BlockDAG, finishing 7th on the Overall Wave Leaderboard with 207.0/300 points (including 74.0/100 in Wave 1) and earning a $515 reward grant.",
     verificationDetails:
-      "Scored on intent verification logic, gas execution optimization, cryptographic signature handling, and contract state transition safety.",
+      "Scored across Buildathon waves on intent verification logic, gas execution optimization, cryptographic signature handling, and contract state transition safety.",
     relatedProjectSlug: "blockdag-intentx",
-    badge: "Leaderboard Ranked",
+    badge: "7th Overall • $515 Grant",
+  },
+  {
+    id: "ciphermesh-hackathon",
+    title: "Overall BlockDAG Hackathon 6th Place",
+    category: "Hackathon / Competition",
+    context: "BlockDAG Hackathon Leaderboard — CipherMesh / OminiMesh",
+    metric: "6th Overall Placement",
+    dateOrWave: "BlockDAG Hackathon",
+    rewardGrant: "Hoodies + Merch",
+    description:
+      "Achieved 6th place overall on the BlockDAG Hackathon Leaderboard with CipherMesh / OminiMesh, earning official BlockDAG Hoodies + Merch rewards.",
+    verificationDetails:
+      "Documented from official BlockDAG Hackathon overall leaderboard standings for decentralized mesh systems work.",
+    relatedProjectSlug: "ciphermesh-ominimesh",
+    badge: "6th Place • Hoodies + Merch",
   },
 ];

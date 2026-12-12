@@ -252,13 +252,13 @@ export default function HomePage() {
 
               <div className="p-6">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-blue-400">
-                  Protocol &amp; Hackathons
+                  BlockDAG Buildathon &amp; Hackathon
                 </span>
                 <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-[#F5F7FA] font-[family-name:var(--font-space-grotesk)]">
-                  Top 4 <span className="text-base font-mono text-emerald-400 font-semibold">· 74.0/100</span>
+                  5th, 6th &amp; 7th <span className="text-base font-mono text-emerald-400 font-semibold">· $1,173+</span>
                 </p>
                 <p className="mt-1 text-xs text-[#9CA8BA]">
-                  DAGPulse Wave 3 Top 4 &amp; BlockDAG IntentX Wave 1 score
+                  DAGPulse 5th ($658), IntentX 7th ($515) &amp; CipherMesh 6th
                 </p>
               </div>
             </div>
@@ -318,7 +318,7 @@ export default function HomePage() {
                 Drips Stellar Wave Program
               </p>
               <p className="mt-2.5 text-xs text-[#9CA8BA] leading-relaxed">
-                Wave 9: 20/20 (3,600 pts, $18) • Wave 10: 45/45 (7,650 pts, $28) • Wave 11: 40/40 (10,550 pts, TBD).
+                Wave 9: 20/20 (3,600 pts, $18) • Wave 10: 45/45 (7,650 pts, $28) • Wave 11: 40/40 (10,550 pts, $33).
               </p>
             </Link>
 
@@ -379,7 +379,7 @@ export default function HomePage() {
               href="/projects"
               className="inline-flex items-center gap-1.5 text-sm font-mono font-medium text-cyan-400 hover:text-cyan-300 transition-colors shrink-0"
             >
-              <span>View All 6 Projects</span>
+              <span>View All {projects.length} Projects</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

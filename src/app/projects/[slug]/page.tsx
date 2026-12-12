@@ -250,13 +250,24 @@ export default async function ProjectDetailPage({ params }: Props) {
           </div>
 
           {/* Architecture Overview */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             <h2 className="text-xl sm:text-2xl font-bold text-[#F5F7FA] font-[family-name:var(--font-space-grotesk)]">
               Architectural Overview
             </h2>
             <p className="text-base text-[#9CA8BA] leading-relaxed">
               {project.architectureDetails.architectureOverview}
             </p>
+            {project.architectureImage && (
+              <div className="relative mt-4 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/[0.1] bg-[#080B12] shadow-2xl">
+                <Image
+                  src={project.architectureImage}
+                  alt={`${project.name} architecture diagram`}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 960px"
+                  className="object-contain bg-black"
+                />
+              </div>
+            )}
           </div>
 
           {/* Verification Model if available (e.g. VeriCred) */}

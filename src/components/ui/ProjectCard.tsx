@@ -19,6 +19,8 @@ export function ProjectCard({ project, featuredLayout = false }: ProjectCardProp
       ? "bg-amber-400/90 text-[#261800] border-amber-200/60"
       : project.status === "Completed Protocol"
       ? "bg-cyan-400/90 text-[#041D2B] border-cyan-200/60"
+      : project.status === "Local Development"
+      ? "bg-violet-500/90 text-white border-violet-300/60"
       : "bg-blue-500/90 text-white border-blue-300/50";
 
   // Duplicate tech array for seamless infinite marquee loop

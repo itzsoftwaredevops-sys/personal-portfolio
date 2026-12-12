@@ -9,6 +9,8 @@ import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 
 const categories = [
   "All",
+  "Full-Stack",
+  "Developer Tools",
   "Blockchain / Web3",
   "Web3 Buildathon",
   "Web3 Hackathon",
