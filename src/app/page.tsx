@@ -383,8 +383,12 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {featuredProjects.map((project) => (
-              <ProjectCard key={project.slug} project={project} />
+            {featuredProjects.map((project, idx) => (
+              <ProjectCard
+                key={project.slug}
+                project={project}
+                featuredLayout={idx === 0}
+              />
             ))}
           </div>
         </div>

@@ -15,6 +15,8 @@ export function ProjectCard({ project, featuredLayout = false }: ProjectCardProp
   const statusStyles =
     project.status === "Live & Deployed"
       ? "bg-emerald-500/90 text-[#031F14] border-emerald-300/60"
+      : project.status === "Release Candidate"
+      ? "bg-cyan-400/90 text-[#041D2B] border-cyan-200/60"
       : project.status === "Open Source Contributions"
       ? "bg-amber-400/90 text-[#261800] border-amber-200/60"
       : project.status === "Completed Protocol"
@@ -36,7 +38,9 @@ export function ProjectCard({ project, featuredLayout = false }: ProjectCardProp
         {/* Uniform Visual Header */}
         <Link
           href={`/projects/${project.slug}`}
-          className="relative block h-48 sm:h-52 w-full overflow-hidden border-b border-white/[0.06] bg-[#080B12]"
+          className={`relative block ${
+            featuredLayout ? "h-56 sm:h-72" : "h-48 sm:h-52"
+          } w-full overflow-hidden border-b border-white/[0.06] bg-[#080B12]`}
         >
           {project.image ? (
             <Image

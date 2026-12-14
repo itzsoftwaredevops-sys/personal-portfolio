@@ -3,6 +3,7 @@ export interface Project {
   name: string;
   tagline: string;
   category:
+    | "AI Engineering"
     | "Full-Stack"
     | "Blockchain / Web3"
     | "Smart Contracts"
@@ -13,6 +14,7 @@ export interface Project {
   subCategory: string;
   status:
     | "Live & Deployed"
+    | "Release Candidate"
     | "Completed Protocol"
     | "Active Research"
     | "Open Source Contributions"
@@ -32,14 +34,191 @@ export interface Project {
   architectureDetails: {
     problemStatement: string;
     architectureOverview: string;
+    architectureDiagram?: string;
     keyFeatures: string[];
     technicalDecisions: { title: string; explanation: string }[];
     engineeringChallenges: { challenge: string; solution: string }[];
+    verificationTitle?: string;
+    verificationSubtitle?: string;
     verificationModel?: string[];
+    caseStudySections?: {
+      title: string;
+      content: string;
+      bullets?: string[];
+    }[];
   };
 }
 
 export const projects: Project[] = [
+  {
+    slug: "mandate-ai",
+    name: "MANDATE AI",
+    tagline: "The Trust & Control Plane for Autonomous AI Agents.",
+    category: "AI Engineering",
+    subCategory: "AI Agent Governance & Execution Control",
+    status: "Release Candidate",
+    summary:
+      "An AI-agent governance and deterministic execution-control platform built on one core principle: every AI action must earn permission. Separates model intent from execution authority with fail-closed policies, hash-bound human approvals, idempotent sandboxed execution, and offline-verifiable Ed25519 audit chains.",
+    featured: true,
+    image: "/images/projects/mandate-ai-banner.jpg",
+    logo: "/images/projects/mandate-ai-icon.jpg",
+    githubUrl: "https://github.com/itzsoftwaredevops-sys/mandate-ai",
+    technologies: [
+      "Next.js 15",
+      "React 19",
+      "TypeScript",
+      "PostgreSQL",
+      "Prisma ORM 6",
+      "Zod 4",
+      "Ed25519 Audit",
+      "Async scrypt",
+      "TypeScript Agent SDK",
+      "Vitest",
+      "Playwright E2E",
+      "Google Gemini (Advisory)",
+    ],
+    metrics: [
+      { label: "Release Context", value: "v1.0.0-rc.2 (MIT)" },
+      { label: "API & Schema", value: "50 Routes · 19 Models" },
+      { label: "Adversarial Suite", value: "10/10 Arena Scenarios" },
+      { label: "Local Verification", value: "65/65 Unit · 3/3 E2E" },
+    ],
+    disclaimer:
+      "Solo-engineered during the Zura Hack — Beta Edition (AI & Agents track) build window. MANDATE AI v1.0.0-rc.2 is a locally verified release candidate (no public production deployment or third-party certification claimed; no competition award claimed).",
+    architectureDetails: {
+      problemStatement:
+        "Autonomous AI agents increasingly invoke state-changing tools — reading customer data, mutating accounts, and initiating payments. Relying on system prompts, static API keys, or passive post-hoc monitoring fails under indirect prompt injection, parameter tampering, and replay attacks. Prompt instructions are probabilistic, and observability alone only reports damage after an unauthorized action has already executed.",
+      architectureOverview:
+        "MANDATE AI is engineered as an npm-workspaces modular monolith (apps/web + 7 focused packages: @mandate/core, @mandate/policy-engine, @mandate/risk-engine, @mandate/audit-engine, @mandate/agent-sdk, @mandate/shared-types, and @mandate/test-fixtures) backed by PostgreSQL and Prisma ORM (19 models across 6 additive migrations). Every tool call from an agent passes through bounded 256 KiB UTF-8 ingress validation (Zod 4.6.7), async scrypt credential authentication, tenant/tool allowlist checks, a pure sub-millisecond JSON DSL policy engine, a transparent 0–100 risk calculator, optional hash-bound human approval, atomic idempotent sandbox execution, and a SHA-256 hash-chained audit ledger anchored by Ed25519 signed checkpoints.",
+      architectureDiagram: `AI Agent (@mandate/agent-sdk)
+  │
+  ▼
+Bounded HTTP Ingress (256 KiB UTF-8 stream cap + Zod 4.6.7, 0 direct request.json() bypasses)
+  │
+  ▼
+Agent Auth (async node:crypto scrypt + revocable/rotatable mdt_ag_* credentials)
+  │
+  ▼
+ActionGateway (tenant scope + allowedToolSlugs + dbTool.isEnabled + per-agent rate limit)
+  │
+  ├──▶ Pure Deterministic Policy Engine (< 1 ms, zero eval/Function)
+  │    Precedence: EXPLICIT_DENY > REQUIRE_APPROVAL > EXPLICIT_ALLOW > DEFAULT_DENY
+  │
+  ├──▶ Deterministic Risk Engine (0–100 weighted score, separated from authorization)
+  │
+  ▼
+Authorization Decision
+  ├─ DENY             ──▶ Fail closed (0 tool executions)
+  ├─ REQUIRE_APPROVAL ──▶ Pause in PENDING ──▶ Human Approval (bound to canonical SHA-256 payloadHash + active policy set)
+  └─ ALLOW            ──▶ Atomic idempotent execution in SandboxToolRegistry (6 synthetic tools)
+  │
+  ▼
+Tamper-Evident Audit Ledger (per-tenant SHA-256 hash chain + Ed25519 signed checkpoints, offline CLI verifiable)
+  │
+  └─ Optional Advisory Layer: Google Gemini (@google/genai) — human-readable explanations only, never authoritative`,
+      verificationTitle: "5-Stage Deterministic Agent Authorization Lifecycle",
+      verificationSubtitle:
+        "MANDATE AI enforces a strict separation between what an AI model proposes and what the control plane authorizes, executes, and proves.",
+      verificationModel: [
+        "Stage 1 — Agent Intent: An autonomous agent submits a typed tool request via @mandate/agent-sdk with an idempotencyKey and revocable mdt_ag_* credential.",
+        "Stage 2 — Deterministic Policy & Risk Decision: ActionGateway validates tenant scope, tool allowlists, and rate limits, then evaluates immutable published JSON policies (< 1 ms, fail-closed) alongside a 0–100 risk score.",
+        "Stage 3 — Hash-Bound Human Approval: Sensitive actions pause in PENDING (0 executions) until an authorized human (OWNER/ADMIN/APPROVER) approves. Approvals cryptographically bind tenant, agent, tool, canonical SHA-256 payloadHash, expiry, and the full active policy set.",
+        "Stage 4 — Controlled Idempotent Execution: Only explicitly authorized or single-use consumed approvals (APPROVED → CONSUMED) execute inside the controlled gateway with atomic PostgreSQL idempotency protection.",
+        "Stage 5 — Offline-Verifiable Audit Evidence: Every decision, approval, and execution appends to a per-tenant SHA-256 hash chain sealed by Ed25519 checkpoints that any verifier can validate offline via CLI with zero database or private-key access.",
+      ],
+      keyFeatures: [
+        "Revocable Agent Identity & Multi-Tenant RBAC: Organization isolation, server-side RBAC (OWNER, ADMIN, APPROVER, ANALYST, VIEWER), DB-backed revocable v2 human sessions (user_sessions with SHA-256 tokenHash), and rotatable/revocable mdt_ag_* agent credentials hashed with async scrypt.",
+        "Deterministic Fail-Closed Policy Engine: Pure JSON DSL evaluator with zero eval()/Function() and strict precedence (EXPLICIT_DENY > REQUIRE_APPROVAL > EXPLICIT_ALLOW > DEFAULT_DENY), immutable versioned policy publishing, and atomic activation.",
+        "Payload-Hash & Policy-Drift-Bound Human Approvals: Approvals bind the exact canonical SHA-256 payload digest and full active policy snapshot — even activating an emergency DENY policy immediately invalidates stale approvals.",
+        "Atomic Idempotent Execution Gateway: Bounded 256 KiB UTF-8 streaming JSON parser across all 50 /api/v1/* endpoints (0 bypasses), atomic single-use approval consumption, and 6 isolated synthetic sandbox tools.",
+        "Offline Ed25519 Audit Verification: Append-only per-tenant SHA-256 hash chain with Ed25519 checkpoint signing, key rotation, JSON evidence export, and standalone offline verification CLI (npm run audit:verify-file).",
+        "MANDATE Arena (10 Adversarial Scenarios): Live attack suite executing against the real Action Gateway and PostgreSQL database — verifying 0 unauthorized tool handler invocations across prompt injection, payload tampering, replay, and privilege escalation tests.",
+        "Strict AI Authority Boundary: Optional Google Gemini (@google/genai) advisory explanations with secret redaction and delimiter-breakout stripping; degrades cleanly to UNAVAILABLE offline and can never grant, deny, or override permissions.",
+        "Buildable TypeScript Agent SDK (@mandate/agent-sdk): Typed MandateClient returning explicit outcomes (EXECUTED | REQUIRES_APPROVAL | DENIED | FAILED) with credential redaction and safe idempotent recovery.",
+      ],
+      technicalDecisions: [
+        {
+          title: "Separating Intelligence from Authority",
+          explanation:
+            "Large language models are probabilistic and susceptible to indirect prompt injection. By isolating authorization inside a pure deterministic TypeScript policy engine (< 1 ms p50 on 6-rule evaluations) and restricting Gemini strictly to optional post-decision explanations, no model output can ever self-authorize an attack.",
+        },
+        {
+          title: "Binding Human Approvals to Canonical Payload Hashes & Policy State",
+          explanation:
+            "A naive approval ID check allows time-of-check to time-of-use (TOCTOU) parameter tampering or execution after a policy change. MANDATE AI binds each ApprovalRequest to the RFC-style canonical SHA-256 payloadHash and the full active policy set, transitioning approvals atomically from APPROVED to CONSUMED on execution.",
+        },
+        {
+          title: "Bounded Streaming HTTP Ingress & Async scrypt Hardening",
+          explanation:
+            "During RC security hardening, all 23 JSON-accepting API routes were audited to use a shared readBoundedUtf8Body() parser enforcing a 256 KiB UTF-8 ceiling with early stream cancellation (0 direct request.json() calls), while credential hashing uses non-blocking crypto.scrypt with constant-time comparison.",
+        },
+        {
+          title: "Modular Monolith Across 8 npm Workspaces",
+          explanation:
+            "Splitting policy evaluation, risk scoring, cryptographic audit verification, core Prisma services, shared Zod 4 schemas, and the publishable Agent SDK into distinct workspace packages keeps domain boundaries testable in isolation while enabling atomic full-stack verification.",
+        },
+      ],
+      engineeringChallenges: [
+        {
+          challenge:
+            "Preventing stale human approvals from executing if an organization activates an emergency DENY policy or if an agent mutates payload fields between approval and execution.",
+          solution:
+            "Computed a canonical SHA-256 payload digest and active policy-set fingerprint at approval creation and re-verified both inside an atomic PostgreSQL transaction during single-use APPROVED → CONSUMED execution.",
+        },
+        {
+          challenge:
+            "Ensuring audit evidence remains tamper-evident and independently verifiable without granting auditors database credentials or signing private keys.",
+          solution:
+            "Engineered a per-tenant SHA-256 hash chain sealed by Ed25519 signed checkpoints with rotatable public keys and a zero-database CLI verifier (packages/audit-engine/src/verify-cli.ts).",
+        },
+        {
+          challenge:
+            "Eliminating stateless session replay and unbounded JSON body DoS vectors across 50 versioned API routes before cutting v1.0.0-rc.2.",
+          solution:
+            "Migrated human auth to DB-backed revocable v2 sessions in user_sessions with Cache-Control: no-store across all /api/v1/auth/* endpoints, added per-IP auth rate limiting (429 + Retry-After), and replaced every direct request.json() call with a bounded 256 KiB stream reader.",
+        },
+      ],
+      caseStudySections: [
+        {
+          title: "Why Prompt-Based Controls Are Insufficient",
+          content:
+            "System prompts and guardrail instructions operate inside the same probabilistic token stream as untrusted user and tool inputs. Under indirect prompt injection, goal hijacking, or parameter manipulation, an agent can be persuaded to ignore its own instructions — and passive logging only reveals the incident after funds or records have been altered. MANDATE AI treats every agent as an untrusted caller whose proposed actions must pass deterministic, fail-closed policy evaluation before any side effect can occur.",
+        },
+        {
+          title: "Product Surface & Implemented Application Routes",
+          content:
+            "The Next.js 15 App Router web console (apps/web) implements 10 operational screens backed by 50 versioned /api/v1/* endpoints, covering the full governance workflow:",
+          bullets: [
+            "Landing & Auth: / (product overview) and /login (DB-backed revocable v2 sessions).",
+            "Operations Console: /dashboard (live overview, activity feed, and risk summary), /agents (agent lifecycle and revocable/rotatable mdt_ag_* credentials), and /policies (versioned JSON DSL authoring, validation, publishing, and atomic activation).",
+            "Governance & Execution: /actions (action history, evaluations, risk assessments, and optional advisory explanations) plus /approvals and /approvals/[approvalId] (hash-bound human review queue).",
+            "Proof & Verification: /arena (MANDATE Arena live adversarial benchmark runner) and /audit (SHA-256 chain explorer, Ed25519 checkpoints, key management, and evidence export).",
+          ],
+        },
+        {
+          title: "MANDATE Arena & Adversarial Verification",
+          content:
+            "Rather than relying on static demos, MANDATE Arena executes 10 live adversarial scenarios directly against the real Action Gateway and PostgreSQL database — testing prompt-injected tool calls, unauthorized tool access, parameter tampering on approved payloads, replay attacks, policy drift invalidation, and rate-limit abuse. Each run records verifiable execution evidence proving 0 unauthorized tool handler invocations.",
+        },
+        {
+          title: "Testing, Verification Evidence & Honest Limitations",
+          content:
+            "Verification milestones recorded in the repository for v1.0.0-rc.2 (tag v1.0.0-rc.2 at commit f5a2b05, followed by judge-experience and documentation updates through commit e57358e on main):",
+          bullets: [
+            "Automated & E2E Suites: 65/65 Vitest tests across 24 test files (including 8 live PostgreSQL integration suites and offline CLI tests) and 3/3 Playwright live Chrome E2E tests reported passing locally.",
+            "Static & Build Verification: 8/8 workspace TypeScript typechecks (tsc --noEmit), ESLint on @mandate/web, Prisma schema validation, and Next.js 15 + @mandate/agent-sdk production builds reported passing.",
+            "Benchmarks & Security Audit: 0 errors across 9 disposable-DB benchmark metrics (0.15 ms p50 6-rule policy evaluation), 0 direct parseJsonBody() bypasses across all 50 API routes, and 0 runtime-reachable production advisories in npm audit --omit=dev.",
+            "Transparent RC Limitations (Deferred to Production): Local .mandate-keys/ Ed25519 key storage (production requires KMS/HSM + external WORM anchoring), in-memory rate-limit counters (multi-node production requires Redis/PostgreSQL RateLimitStore), and synthetic sandbox tools (real connectors require isolated container/worker boundaries).",
+          ],
+        },
+        {
+          title: "Individual Contributions & Engineering Lessons",
+          content:
+            "Independently architected, implemented, tested, and security-hardened as a solo developer during the Zura Hack — Beta Edition (AI & Agents track) build window (with transparent AI-assisted development disclosure in the repository README). Building MANDATE AI reinforced three core engineering principles: fail-closed defaults prevent whole classes of authorization bugs; cryptographic binding of approval payloads eliminates subtle TOCTOU vulnerabilities; and treating adversarial testing (MANDATE Arena) as a first-class product feature builds far stronger confidence than unit tests alone.",
+        },
+      ],
+    },
+  },
   {
     slug: "vericred",
     name: "VeriCred",

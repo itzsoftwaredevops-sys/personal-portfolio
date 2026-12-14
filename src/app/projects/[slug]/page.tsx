@@ -38,13 +38,35 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const canonicalUrl = `${siteConfig.domain.current}/projects/${project.slug}`;
+  const ogImage = project.image
+    ? `${siteConfig.domain.current}${project.image}`
+    : `${siteConfig.domain.current}/opengraph-image`;
+
   return {
     title: `${project.name} — Architecture & Case Study`,
     description: project.summary,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title: `${project.name} | ${siteConfig.name}`,
       description: project.summary,
-      url: `${siteConfig.domain.current}/projects/${project.slug}`,
+      url: canonicalUrl,
+      type: "article",
+      images: [
+        {
+          url: ogImage,
+          alt: `${project.name} — ${project.tagline}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.name} — ${project.tagline}`,
+      description: project.summary,
+      creator: "@AbdulganiyyuMM",
+      images: [ogImage],
     },
   };
 }
@@ -57,6 +79,22 @@ export default async function ProjectDetailPage({ params }: Props) {
     notFound();
   }
 
+  const projectSchema = {
+    "@context": "https://schema.org",
+    "@type": project.liveUrl ? "SoftwareApplication" : "SoftwareSourceCode",
+    name: project.name,
+    description: project.summary,
+    url: `${siteConfig.domain.current}/projects/${project.slug}`,
+    ...(project.githubUrl ? { codeRepository: project.githubUrl } : {}),
+    ...(project.liveUrl ? { applicationCategory: project.category } : {}),
+    programmingLanguage: project.technologies.slice(0, 6),
+    author: {
+      "@type": "Person",
+      name: siteConfig.name,
+      url: siteConfig.domain.current,
+    },
+  };
+
   return (
     <div className="py-16 sm:py-24">
       <BreadcrumbJsonLd
@@ -65,6 +103,10 @@ export default async function ProjectDetailPage({ params }: Props) {
           { name: "Projects", url: `${siteConfig.domain.current}/projects` },
           { name: project.name, url: `${siteConfig.domain.current}/projects/${project.slug}` },
         ]}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectSchema) }}
       />
 
       <article className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -88,6 +130,8 @@ export default async function ProjectDetailPage({ params }: Props) {
               variant={
                 project.status === "Live & Deployed"
                   ? "emerald"
+                  : project.status === "Release Candidate"
+                  ? "cyan"
                   : project.status === "Open Source Contributions"
                   ? "amber"
                   : "neutral"
@@ -235,6 +279,38 @@ export default async function ProjectDetailPage({ params }: Props) {
               </span>
             ))}
           </div>
+          {/* Additional Structured Case Study Sections (e.g. MANDATE AI) */}
+          {project.architectureDetails.caseStudySections &&
+            project.architectureDetails.caseStudySections.length > 0 && (
+              <div className="space-y-8 pt-2">
+                {project.architectureDetails.caseStudySections.map((sec, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-2xl border border-white/[0.08] bg-[#101522]/90 p-6 sm:p-7 space-y-3"
+                  >
+                    <h2 className="text-lg sm:text-xl font-bold text-[#F5F7FA] font-[family-name:var(--font-space-grotesk)]">
+                      {sec.title}
+                    </h2>
+                    <p className="text-sm sm:text-base text-[#9CA8BA] leading-relaxed">
+                      {sec.content}
+                    </p>
+                    {sec.bullets && sec.bullets.length > 0 && (
+                      <ul className="space-y-2 pt-1">
+                        {sec.bullets.map((bullet, bIdx) => (
+                          <li
+                            key={bIdx}
+                            className="flex items-start gap-2.5 text-sm text-[#9CA8BA] leading-relaxed"
+                          >
+                            <CheckCircle2 className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
         </section>
 
         {/* Architecture Details */}
@@ -257,6 +333,16 @@ export default async function ProjectDetailPage({ params }: Props) {
             <p className="text-base text-[#9CA8BA] leading-relaxed">
               {project.architectureDetails.architectureOverview}
             </p>
+            {project.architectureDetails.architectureDiagram && (
+              <div className="mt-4 rounded-2xl border border-cyan-500/20 bg-[#080C16] p-5 sm:p-6 shadow-2xl overflow-x-auto">
+                <p className="text-[11px] font-mono uppercase tracking-widest text-cyan-400 mb-3">
+                  Verified System Architecture Flow
+                </p>
+                <pre className="text-xs sm:text-[13px] font-mono text-gray-200 leading-relaxed whitespace-pre">
+                  {project.architectureDetails.architectureDiagram}
+                </pre>
+              </div>
+            )}
             {project.architectureImage && (
               <div className="relative mt-4 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/[0.1] bg-[#080B12] shadow-2xl">
                 <Image
@@ -270,15 +356,19 @@ export default async function ProjectDetailPage({ params }: Props) {
             )}
           </div>
 
-          {/* Verification Model if available (e.g. VeriCred) */}
+          {/* Verification Model if available (e.g. VeriCred, MANDATE AI) */}
           {project.architectureDetails.verificationModel && (
             <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[0.03] p-6 space-y-4">
               <h3 className="text-lg font-bold text-cyan-300 font-[family-name:var(--font-space-grotesk)] flex items-center gap-2">
                 <FileCode2 className="h-5 w-5 text-cyan-400" />
-                <span>Deterministic 4-Stage Verification Process</span>
+                <span>
+                  {project.architectureDetails.verificationTitle ??
+                    "Deterministic 4-Stage Verification Process"}
+                </span>
               </h3>
               <p className="text-xs text-[#9CA8BA]">
-                VeriCred explicitly distinguishes between record existence, cryptographic digest integrity, Ethereum Sepolia blockchain anchor, and current lifecycle validity.
+                {project.architectureDetails.verificationSubtitle ??
+                  "VeriCred explicitly distinguishes between record existence, cryptographic digest integrity, Ethereum Sepolia blockchain anchor, and current lifecycle validity."}
               </p>
               <div className="space-y-2.5 font-mono text-xs">
                 {project.architectureDetails.verificationModel.map((stage, idx) => (
@@ -368,6 +458,38 @@ export default async function ProjectDetailPage({ params }: Props) {
               </div>
             </div>
           )}
+          {/* Additional Structured Case Study Sections (e.g. MANDATE AI) */}
+          {project.architectureDetails.caseStudySections &&
+            project.architectureDetails.caseStudySections.length > 0 && (
+              <div className="space-y-8 pt-2">
+                {project.architectureDetails.caseStudySections.map((sec, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-2xl border border-white/[0.08] bg-[#101522]/90 p-6 sm:p-7 space-y-3"
+                  >
+                    <h2 className="text-lg sm:text-xl font-bold text-[#F5F7FA] font-[family-name:var(--font-space-grotesk)]">
+                      {sec.title}
+                    </h2>
+                    <p className="text-sm sm:text-base text-[#9CA8BA] leading-relaxed">
+                      {sec.content}
+                    </p>
+                    {sec.bullets && sec.bullets.length > 0 && (
+                      <ul className="space-y-2 pt-1">
+                        {sec.bullets.map((bullet, bIdx) => (
+                          <li
+                            key={bIdx}
+                            className="flex items-start gap-2.5 text-sm text-[#9CA8BA] leading-relaxed"
+                          >
+                            <CheckCircle2 className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
         </section>
 
         {/* Footer Navigation */}
