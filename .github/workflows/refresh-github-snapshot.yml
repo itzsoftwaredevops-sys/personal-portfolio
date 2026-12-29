@@ -1,0 +1,57 @@
+name: Refresh GitHub Activity Snapshot
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly Mondays 06:00 UTC — opens a review PR, never pushes to main or auto-deploys
+    - cron: "0 6 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: refresh-github-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh-snapshot:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Generate updated public GitHub snapshot
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/refresh-github-snapshot.mjs
+
+      - name: Open review pull request if snapshot changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet src/data/github.ts; then
+            echo "No snapshot changes."
+            exit 0
+          fi
+          BRANCH="chore/refresh-github-snapshot"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add src/data/github.ts
+          git commit -m "chore: refresh public GitHub activity snapshot"
+          git push --force-with-lease origin "$BRANCH"
+          if ! gh pr list --head "$BRANCH" --state open --json number | grep -q '"number"'; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore: refresh public GitHub activity snapshot" \
+              --body "Automated weekly refresh of \`src/data/github.ts\` using public GitHub profile/events and \`contributionsCollection.contributionCalendar\`. Review and merge manually before deploying."
+          fi

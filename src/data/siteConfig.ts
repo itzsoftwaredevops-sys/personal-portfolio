@@ -17,7 +17,7 @@ export interface SiteConfig {
     linkedin: string | null; // Configurable: leave null until real URL is provided
   };
   domain: {
-    current: string; // Current Vercel or deployed origin
+    current: string; // Canonical Firebase Hosting origin
     recommended: string[];
   };
   seo: {
@@ -79,12 +79,12 @@ My engineering philosophy revolves around determinism, verifiable state, securit
   },
   navItems: [
     { name: "Home", href: "/" },
-    { name: "About", href: "/about" },
     { name: "Projects", href: "/projects" },
+    { name: "About", href: "/about" },
     { name: "Experience", href: "/experience" },
     { name: "Skills", href: "/skills" },
     { name: "Achievements", href: "/achievements" },
-    { name: "Blog", href: "/blog" },
+    { name: "Writing", href: "/blog" },
     { name: "Contact", href: "/contact" },
   ],
   status: {

@@ -1,12 +1,22 @@
+export type GitHubSourceStatus = "snapshot" | "fresh" | "stale" | "error";
+
+export interface GitHubSourceMeta {
+  status: GitHubSourceStatus;
+  lastSuccessAt: string | null;
+  provider: string;
+  error?: string;
+  nextAllowedAt?: number;
+}
+
 export interface GitHubContributionDay {
   date: string;
   count: number;
-  level: number;
+  level: 0 | 1 | 2 | 3 | 4;
 }
 
 export interface GitHubEventItem {
   id: string;
-  type: "PushEvent" | "PullRequestEvent" | "CreateEvent" | "PublicEvent" | "WatchEvent" | "IssuesEvent" | "IssueCommentEvent" | string;
+  type: string;
   repo: string;
   createdAt: string;
   actionLabel: string;
@@ -17,83 +27,109 @@ export interface GitHubEventItem {
 export interface GitHubActivityData {
   username: string;
   profileUrl: string;
+  snapshotDate: string;
   totalContributions: number;
   publicRepos: number;
   followers: number;
   activeDays: number;
+  calendarRange: {
+    start: string;
+    end: string;
+  };
   contributions: GitHubContributionDay[];
   recentEvents: GitHubEventItem[];
-  source: "live" | "snapshot";
+  source: "live" | "partial" | "snapshot";
   syncedAt?: string;
+  sources: {
+    profile: GitHubSourceMeta;
+    events: GitHubSourceMeta;
+    calendar: GitHubSourceMeta;
+  };
 }
 
-// Verified GitHub baseline snapshot for @itzsoftwaredevops-sys (used for instant SSR render & API fallback)
+// Verified public build snapshot for @itzsoftwaredevops-sys (generated 2026-12-28).
 export const GITHUB_SNAPSHOT: GitHubActivityData = {
   username: "itzsoftwaredevops-sys",
   profileUrl: "https://github.com/itzsoftwaredevops-sys",
-  totalContributions: 407,
-  publicRepos: 44,
-  followers: 12,
-  activeDays: 44,
+  snapshotDate: "2026-12-28",
+  totalContributions: 798,
+  publicRepos: 60,
+  followers: 16,
+  activeDays: 61,
+  calendarRange: {
+    start: "2025-12-28",
+    end: "2026-12-28",
+  },
   source: "snapshot",
+  sources: {
+    profile: {
+      status: "snapshot",
+      lastSuccessAt: null,
+      provider: "GitHub REST API",
+    },
+    events: {
+      status: "snapshot",
+      lastSuccessAt: null,
+      provider: "GitHub Public Events API",
+    },
+    calendar: {
+      status: "snapshot",
+      lastSuccessAt: null,
+      provider: "GitHub GraphQL contributionCalendar (build snapshot)",
+    },
+  },
   recentEvents: [
     {
-      "id": "29810825807",
+      "id": "31593130067",
       "type": "PushEvent",
-      "repo": "itzsoftwaredevops-sys/Rebirth-OS",
-      "createdAt": "2026-12-11T10:53:03Z",
+      "repo": "itzsoftwaredevops-sys/orbit-trust",
+      "createdAt": "2026-12-28T14:18:11Z",
       "actionLabel": "Pushed to main",
-      "url": "https://github.com/itzsoftwaredevops-sys/Rebirth-OS/commit/47e8dbdb9151a8e4561171757dcd11eac46681c8",
-      "meta": "47e8dbd"
+      "url": "https://github.com/itzsoftwaredevops-sys/orbit-trust/commit/c4ac8d68d85b954e43aef39d9294df9e97f1a53d",
+      "meta": "c4ac8d6"
     },
     {
-      "id": "29782090497",
-      "type": "CreateEvent",
-      "repo": "itzsoftwaredevops-sys/Rebirth-OS",
-      "createdAt": "2026-12-11T00:43:58Z",
-      "actionLabel": "Created branch main",
-      "url": "https://github.com/itzsoftwaredevops-sys/Rebirth-OS"
-    },
-    {
-      "id": "29816883524",
-      "type": "PushEvent",
-      "repo": "itzsoftwaredevops-sys/personal-portfolio",
-      "createdAt": "2026-12-10T12:11:12Z",
-      "actionLabel": "Pushed to main",
-      "url": "https://github.com/itzsoftwaredevops-sys/personal-portfolio/commit/4d69714793e9347bb46f3c81d421a82389359d9f",
-      "meta": "4d69714"
-    },
-    {
-      "id": "29112726109",
-      "type": "PushEvent",
-      "repo": "itzsoftwaredevops-sys/codemind-ai",
-      "createdAt": "2026-12-03T16:08:30Z",
-      "actionLabel": "Pushed to main",
-      "url": "https://github.com/itzsoftwaredevops-sys/codemind-ai/commit/ec774bd972d32f1da3b472964636da5828e69eaa",
-      "meta": "ec774bd"
-    },
-    {
-      "id": "29122408477",
-      "type": "CreateEvent",
-      "repo": "itzsoftwaredevops-sys/codemind-ai",
-      "createdAt": "2026-12-02T23:34:01Z",
-      "actionLabel": "Created branch main",
-      "url": "https://github.com/itzsoftwaredevops-sys/codemind-ai"
-    },
-    {
-      "id": "21928633134",
+      "id": "25175522510",
       "type": "PullRequestEvent",
-      "repo": "Obiajulu-gif/Prompt-Hash-Stellar",
-      "createdAt": "2026-12-01T22:35:08Z",
-      "actionLabel": "Merged pull request #1263",
-      "url": "https://github.com/Obiajulu-gif/Prompt-Hash-Stellar/pull/1263",
-      "meta": "PR #1263"
+      "repo": "itzsoftwaredevops-sys/orbit-trust",
+      "createdAt": "2026-12-28T14:18:10Z",
+      "actionLabel": "Merged PR #2",
+      "url": "https://github.com/itzsoftwaredevops-sys/orbit-trust/pull/2"
+    },
+    {
+      "id": "25175297478",
+      "type": "PullRequestEvent",
+      "repo": "itzsoftwaredevops-sys/orbit-trust",
+      "createdAt": "2026-12-28T14:16:25Z",
+      "actionLabel": "Opened PR #2",
+      "url": "https://github.com/itzsoftwaredevops-sys/orbit-trust/pull/2"
+    },
+    {
+      "id": "25171263731",
+      "type": "ReleaseEvent",
+      "repo": "itzsoftwaredevops-sys/orbit-trust",
+      "createdAt": "2026-12-28T13:40:09Z",
+      "actionLabel": "Published release",
+      "url": "https://github.com/itzsoftwaredevops-sys/orbit-trust"
+    },
+    {
+      "id": "25168472177",
+      "type": "PullRequestEvent",
+      "repo": "itzsoftwaredevops-sys/orbit-trust",
+      "createdAt": "2026-12-28T13:13:58Z",
+      "actionLabel": "Merged PR #1",
+      "url": "https://github.com/itzsoftwaredevops-sys/orbit-trust/pull/1"
+    },
+    {
+      "id": "25159508695",
+      "type": "PullRequestEvent",
+      "repo": "itzsoftwaredevops-sys/orbit-trust",
+      "createdAt": "2026-12-28T11:47:25Z",
+      "actionLabel": "Opened PR #1",
+      "url": "https://github.com/itzsoftwaredevops-sys/orbit-trust/pull/1"
     }
   ],
   contributions: [
-    {"date":"2025-12-07","count":0,"level":0},{"date":"2025-12-08","count":0,"level":0},{"date":"2025-12-09","count":0,"level":0},{"date":"2025-12-10","count":0,"level":0},{"date":"2025-12-11","count":0,"level":0},{"date":"2025-12-12","count":0,"level":0},{"date":"2025-12-13","count":0,"level":0},
-    {"date":"2025-12-14","count":0,"level":0},{"date":"2025-12-15","count":0,"level":0},{"date":"2025-12-16","count":0,"level":0},{"date":"2025-12-17","count":0,"level":0},{"date":"2025-12-18","count":0,"level":0},{"date":"2025-12-19","count":0,"level":0},{"date":"2025-12-20","count":0,"level":0},
-    {"date":"2025-12-21","count":0,"level":0},{"date":"2025-12-22","count":0,"level":0},{"date":"2025-12-23","count":0,"level":0},{"date":"2025-12-24","count":0,"level":0},{"date":"2025-12-25","count":0,"level":0},{"date":"2025-12-26","count":0,"level":0},{"date":"2025-12-27","count":0,"level":0},
     {"date":"2025-12-28","count":0,"level":0},{"date":"2025-12-29","count":0,"level":0},{"date":"2025-12-30","count":0,"level":0},{"date":"2025-12-31","count":0,"level":0},{"date":"2026-01-01","count":0,"level":0},{"date":"2026-01-02","count":0,"level":0},{"date":"2026-01-03","count":0,"level":0},
     {"date":"2026-01-04","count":0,"level":0},{"date":"2026-01-05","count":0,"level":0},{"date":"2026-01-06","count":0,"level":0},{"date":"2026-01-07","count":0,"level":0},{"date":"2026-01-08","count":0,"level":0},{"date":"2026-01-09","count":0,"level":0},{"date":"2026-01-10","count":0,"level":0},
     {"date":"2026-01-11","count":0,"level":0},{"date":"2026-01-12","count":0,"level":0},{"date":"2026-01-13","count":0,"level":0},{"date":"2026-01-14","count":0,"level":0},{"date":"2026-01-15","count":0,"level":0},{"date":"2026-01-16","count":0,"level":0},{"date":"2026-01-17","count":0,"level":0},
@@ -116,7 +152,7 @@ export const GITHUB_SNAPSHOT: GitHubActivityData = {
     {"date":"2026-05-10","count":0,"level":0},{"date":"2026-05-11","count":0,"level":0},{"date":"2026-05-12","count":0,"level":0},{"date":"2026-05-13","count":0,"level":0},{"date":"2026-05-14","count":0,"level":0},{"date":"2026-05-15","count":0,"level":0},{"date":"2026-05-16","count":0,"level":0},
     {"date":"2026-05-17","count":0,"level":0},{"date":"2026-05-18","count":0,"level":0},{"date":"2026-05-19","count":0,"level":0},{"date":"2026-05-20","count":0,"level":0},{"date":"2026-05-21","count":0,"level":0},{"date":"2026-05-22","count":0,"level":0},{"date":"2026-05-23","count":0,"level":0},
     {"date":"2026-05-24","count":0,"level":0},{"date":"2026-05-25","count":0,"level":0},{"date":"2026-05-26","count":0,"level":0},{"date":"2026-05-27","count":0,"level":0},{"date":"2026-05-28","count":0,"level":0},{"date":"2026-05-29","count":0,"level":0},{"date":"2026-05-30","count":0,"level":0},
-    {"date":"2026-05-31","count":0,"level":0},{"date":"2026-06-01","count":0,"level":0},{"date":"2026-06-02","count":0,"level":0},{"date":"2026-06-03","count":0,"level":0},{"date":"2026-06-04","count":0,"level":0},{"date":"2026-06-05","count":0,"level":0},{"date":"2026-06-06","count":0,"level":0},
+    {"date":"2026-05-31","count":0,"level":0},{"date":"2026-06-01","count":0,"level":0},{"date":"2026-06-02","count":0,"level":0},{"date":"2026-06-03","count":2,"level":1},{"date":"2026-06-04","count":0,"level":0},{"date":"2026-06-05","count":0,"level":0},{"date":"2026-06-06","count":0,"level":0},
     {"date":"2026-06-07","count":0,"level":0},{"date":"2026-06-08","count":0,"level":0},{"date":"2026-06-09","count":0,"level":0},{"date":"2026-06-10","count":0,"level":0},{"date":"2026-06-11","count":0,"level":0},{"date":"2026-06-12","count":0,"level":0},{"date":"2026-06-13","count":0,"level":0},
     {"date":"2026-06-14","count":0,"level":0},{"date":"2026-06-15","count":0,"level":0},{"date":"2026-06-16","count":0,"level":0},{"date":"2026-06-17","count":0,"level":0},{"date":"2026-06-18","count":0,"level":0},{"date":"2026-06-19","count":0,"level":0},{"date":"2026-06-20","count":0,"level":0},
     {"date":"2026-06-21","count":0,"level":0},{"date":"2026-06-22","count":0,"level":0},{"date":"2026-06-23","count":1,"level":1},{"date":"2026-06-24","count":0,"level":0},{"date":"2026-06-25","count":0,"level":0},{"date":"2026-06-26","count":0,"level":0},{"date":"2026-06-27","count":0,"level":0},
@@ -133,16 +169,19 @@ export const GITHUB_SNAPSHOT: GitHubActivityData = {
     {"date":"2026-09-06","count":0,"level":0},{"date":"2026-09-07","count":0,"level":0},{"date":"2026-09-08","count":0,"level":0},{"date":"2026-09-09","count":0,"level":0},{"date":"2026-09-10","count":0,"level":0},{"date":"2026-09-11","count":0,"level":0},{"date":"2026-09-12","count":0,"level":0},
     {"date":"2026-09-13","count":0,"level":0},{"date":"2026-09-14","count":0,"level":0},{"date":"2026-09-15","count":0,"level":0},{"date":"2026-09-16","count":0,"level":0},{"date":"2026-09-17","count":0,"level":0},{"date":"2026-09-18","count":0,"level":0},{"date":"2026-09-19","count":0,"level":0},
     {"date":"2026-09-20","count":0,"level":0},{"date":"2026-09-21","count":0,"level":0},{"date":"2026-09-22","count":0,"level":0},{"date":"2026-09-23","count":0,"level":0},{"date":"2026-09-24","count":0,"level":0},{"date":"2026-09-25","count":3,"level":1},{"date":"2026-09-26","count":2,"level":1},
-    {"date":"2026-09-27","count":0,"level":0},{"date":"2026-09-28","count":0,"level":0},{"date":"2026-09-29","count":18,"level":3},{"date":"2026-09-30","count":18,"level":3},{"date":"2026-10-01","count":2,"level":1},{"date":"2026-10-02","count":16,"level":2},{"date":"2026-10-03","count":0,"level":0},
+    {"date":"2026-09-27","count":0,"level":0},{"date":"2026-09-28","count":2,"level":1},{"date":"2026-09-29","count":16,"level":2},{"date":"2026-09-30","count":18,"level":2},{"date":"2026-10-01","count":2,"level":1},{"date":"2026-10-02","count":16,"level":2},{"date":"2026-10-03","count":0,"level":0},
     {"date":"2026-10-04","count":0,"level":0},{"date":"2026-10-05","count":0,"level":0},{"date":"2026-10-06","count":0,"level":0},{"date":"2026-10-07","count":2,"level":1},{"date":"2026-10-08","count":0,"level":0},{"date":"2026-10-09","count":0,"level":0},{"date":"2026-10-10","count":1,"level":1},
-    {"date":"2026-10-11","count":0,"level":0},{"date":"2026-10-12","count":0,"level":0},{"date":"2026-10-13","count":0,"level":0},{"date":"2026-10-14","count":3,"level":1},{"date":"2026-10-15","count":30,"level":4},{"date":"2026-10-16","count":33,"level":4},{"date":"2026-10-17","count":9,"level":2},
-    {"date":"2026-10-18","count":34,"level":4},{"date":"2026-10-19","count":12,"level":2},{"date":"2026-10-20","count":8,"level":1},{"date":"2026-10-21","count":9,"level":2},{"date":"2026-10-22","count":10,"level":2},{"date":"2026-10-23","count":8,"level":1},{"date":"2026-10-24","count":2,"level":1},
+    {"date":"2026-10-11","count":0,"level":0},{"date":"2026-10-12","count":0,"level":0},{"date":"2026-10-13","count":0,"level":0},{"date":"2026-10-14","count":3,"level":1},{"date":"2026-10-15","count":31,"level":3},{"date":"2026-10-16","count":32,"level":3},{"date":"2026-10-17","count":12,"level":1},
+    {"date":"2026-10-18","count":31,"level":3},{"date":"2026-10-19","count":12,"level":1},{"date":"2026-10-20","count":8,"level":1},{"date":"2026-10-21","count":9,"level":1},{"date":"2026-10-22","count":10,"level":1},{"date":"2026-10-23","count":8,"level":1},{"date":"2026-10-24","count":2,"level":1},
     {"date":"2026-10-25","count":15,"level":2},{"date":"2026-10-26","count":2,"level":1},{"date":"2026-10-27","count":6,"level":1},{"date":"2026-10-28","count":0,"level":0},{"date":"2026-10-29","count":3,"level":1},{"date":"2026-10-30","count":0,"level":0},{"date":"2026-10-31","count":0,"level":0},
     {"date":"2026-11-01","count":0,"level":0},{"date":"2026-11-02","count":0,"level":0},{"date":"2026-11-03","count":0,"level":0},{"date":"2026-11-04","count":0,"level":0},{"date":"2026-11-05","count":0,"level":0},{"date":"2026-11-06","count":0,"level":0},{"date":"2026-11-07","count":0,"level":0},
     {"date":"2026-11-08","count":0,"level":0},{"date":"2026-11-09","count":0,"level":0},{"date":"2026-11-10","count":0,"level":0},{"date":"2026-11-11","count":0,"level":0},{"date":"2026-11-12","count":2,"level":1},{"date":"2026-11-13","count":0,"level":0},{"date":"2026-11-14","count":2,"level":1},
-    {"date":"2026-11-15","count":2,"level":1},{"date":"2026-11-16","count":1,"level":1},{"date":"2026-11-17","count":5,"level":1},{"date":"2026-11-18","count":8,"level":1},{"date":"2026-11-19","count":6,"level":1},{"date":"2026-11-20","count":3,"level":1},{"date":"2026-11-21","count":17,"level":2},
-    {"date":"2026-11-22","count":13,"level":2},{"date":"2026-11-23","count":24,"level":3},{"date":"2026-11-24","count":25,"level":3},{"date":"2026-11-25","count":5,"level":1},{"date":"2026-11-26","count":0,"level":0},{"date":"2026-11-27","count":6,"level":1},{"date":"2026-11-28","count":0,"level":0},
-    {"date":"2026-11-29","count":0,"level":0},{"date":"2026-11-30","count":0,"level":0},{"date":"2026-12-01","count":5,"level":1},{"date":"2026-12-02","count":1,"level":1},{"date":"2026-12-03","count":18,"level":3},{"date":"2026-12-04","count":0,"level":0},{"date":"2026-12-05","count":0,"level":0},
-    {"date":"2026-12-06","count":0,"level":0},{"date":"2026-12-07","count":0,"level":0},{"date":"2026-12-08","count":0,"level":0},{"date":"2026-12-09","count":0,"level":0},{"date":"2026-12-10","count":1,"level":1},{"date":"2026-12-11","count":14,"level":2},{"date":"2026-12-12","count":2,"level":1}
+    {"date":"2026-11-15","count":2,"level":1},{"date":"2026-11-16","count":1,"level":1},{"date":"2026-11-17","count":5,"level":1},{"date":"2026-11-18","count":9,"level":1},{"date":"2026-11-19","count":5,"level":1},{"date":"2026-11-20","count":3,"level":1},{"date":"2026-11-21","count":17,"level":2},
+    {"date":"2026-11-22","count":14,"level":2},{"date":"2026-11-23","count":23,"level":2},{"date":"2026-11-24","count":25,"level":2},{"date":"2026-11-25","count":3,"level":1},{"date":"2026-11-26","count":0,"level":0},{"date":"2026-11-27","count":6,"level":1},{"date":"2026-11-28","count":0,"level":0},
+    {"date":"2026-11-29","count":0,"level":0},{"date":"2026-11-30","count":0,"level":0},{"date":"2026-12-01","count":5,"level":1},{"date":"2026-12-02","count":1,"level":1},{"date":"2026-12-03","count":18,"level":2},{"date":"2026-12-04","count":0,"level":0},{"date":"2026-12-05","count":0,"level":0},
+    {"date":"2026-12-06","count":0,"level":0},{"date":"2026-12-07","count":0,"level":0},{"date":"2026-12-08","count":0,"level":0},{"date":"2026-12-09","count":0,"level":0},{"date":"2026-12-10","count":2,"level":1},{"date":"2026-12-11","count":13,"level":1},{"date":"2026-12-12","count":16,"level":2},
+    {"date":"2026-12-13","count":1,"level":1},{"date":"2026-12-14","count":14,"level":2},{"date":"2026-12-15","count":0,"level":0},{"date":"2026-12-16","count":61,"level":4},{"date":"2026-12-17","count":26,"level":2},{"date":"2026-12-18","count":21,"level":2},{"date":"2026-12-19","count":52,"level":4},
+    {"date":"2026-12-20","count":11,"level":1},{"date":"2026-12-21","count":36,"level":3},{"date":"2026-12-22","count":20,"level":2},{"date":"2026-12-23","count":28,"level":3},{"date":"2026-12-24","count":8,"level":1},{"date":"2026-12-25","count":7,"level":1},{"date":"2026-12-26","count":28,"level":3},
+    {"date":"2026-12-27","count":39,"level":3},{"date":"2026-12-28","count":25,"level":2}
   ],
 };

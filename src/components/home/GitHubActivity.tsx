@@ -1,338 +1,368 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { RefreshCw } from "lucide-react";
 import {
-  ArrowUpRight,
-  GitBranch,
-  GitCommit,
-  GitPullRequest,
-  Activity,
-  FolderGit2,
-  RefreshCw,
-} from "lucide-react";
-import { Github } from "@/components/ui/Icons";
-import { GitHubActivityData, GitHubContributionDay } from "@/data/github";
+  GITHUB_SNAPSHOT,
+  type GitHubActivityData,
+  type GitHubContributionDay,
+  type GitHubSourceMeta,
+} from "@/data/github";
 import {
-  fetchLiveGitHubData,
-  getCachedGitHubData,
-  subscribeGitHubData,
+  MANUAL_COOLDOWN_MS,
+  STALE_MS,
+  isAnySourceStale,
+  readCachedTelemetry,
+  syncGitHubTelemetry,
 } from "@/lib/githubLive";
 
-function getLevelColor(level: number): string {
-  switch (level) {
-    case 1:
-      return "bg-[#0E3A4D] border-cyan-900/60";
-    case 2:
-      return "bg-[#0284C7] border-sky-500/40";
-    case 3:
-      return "bg-[#06B6D4] border-cyan-400/50";
-    case 4:
-      return "bg-[#22D3EE] border-cyan-200/70 shadow-[0_0_8px_rgba(34,211,238,0.5)]";
-    default:
-      return "bg-[#0D1424] border-white/[0.04]";
-  }
-}
-
-function formatDateShort(iso: string): string {
+function formatShortTime(iso?: string | null): string | null {
+  if (!iso) return null;
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }
 
-function formatDayDate(dateStr: string): string {
-  const d = new Date(`${dateStr}T00:00:00Z`);
-  if (Number.isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString("en-US", {
-    month: "short",
+function formatShortDate(iso: string): string {
+  const d = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-GB", {
     day: "numeric",
+    month: "short",
     year: "numeric",
     timeZone: "UTC",
   });
 }
 
-function formatTimeShort(iso?: string): string | null {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+function statusHeadline(data: GitHubActivityData, offline: boolean): string {
+  if (offline) return "Offline · showing saved activity";
+  const time = formatShortTime(data.syncedAt);
+  if (data.source === "live" && time) return `Updated ${time}`;
+  if (data.source === "partial" && time) return `Partially updated · ${time}`;
+  return `Saved activity · ${formatShortDate(data.snapshotDate)}`;
 }
 
-function formatContributionLabel(day: GitHubContributionDay): string {
-  const dateText = formatDayDate(day.date);
-  if (day.count === 0) return `No contributions on ${dateText}`;
-  if (day.count === 1) return `1 contribution on ${dateText}`;
-  return `${day.count} contributions on ${dateText}`;
-}
-
-function getEventIcon(type: string) {
-  switch (type) {
-    case "PullRequestEvent":
-      return <GitPullRequest className="h-3.5 w-3.5 text-cyan-400" />;
-    case "CreateEvent":
-      return <GitBranch className="h-3.5 w-3.5 text-emerald-400" />;
-    default:
-      return <GitCommit className="h-3.5 w-3.5 text-blue-400" />;
+function describeSource(meta: GitHubSourceMeta): string {
+  const time = formatShortTime(meta.lastSuccessAt);
+  if (meta.status === "fresh" && time) return `Fresh (${time})`;
+  if (meta.status === "error") {
+    return meta.error
+      ? `Unavailable — ${meta.error}${time ? ` · last ok ${time}` : ""}`
+      : "Unavailable — using saved data";
   }
+  if (meta.status === "stale" && time) return `Cached (${time})`;
+  return "Build snapshot";
 }
 
 export function GitHubActivity() {
-  const [data, setData] = useState<GitHubActivityData>(() =>
-    getCachedGitHubData()
-  );
-  const [hoveredDay, setHoveredDay] = useState<GitHubContributionDay | null>(
-    null
-  );
-  const [syncing, setSyncing] = useState(false);
+  const [data, setData] = useState<GitHubActivityData>(GITHUB_SNAPSHOT);
+  const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [cooldownLeft, setCooldownLeft] = useState(0);
+  const [selectedDay, setSelectedDay] = useState<GitHubContributionDay | null>(null);
 
-  const handleSync = useCallback(async () => {
-    setSyncing(true);
-    try {
-      await fetchLiveGitHubData(true);
-    } catch {
-      // Keep verified baseline snapshot silently
-    } finally {
-      setSyncing(false);
-    }
-  }, []);
+  const sectionRef = useRef<HTMLElement>(null);
+  const dataRef = useRef<GitHubActivityData>(GITHUB_SNAPSHOT);
+  const inFlightRef = useRef<AbortController | null>(null);
+  const cooldownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isVisibleRef = useRef(false);
 
   useEffect(() => {
-    const unsubscribe = subscribeGitHubData(setData);
-    fetchLiveGitHubData(false).catch(() => {
-      // Keep verified baseline snapshot silently
-    });
-    return unsubscribe;
+    dataRef.current = data;
+  }, [data]);
+
+  const runSync = useCallback(async (force: boolean) => {
+    if (inFlightRef.current) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setOffline(true);
+      return;
+    }
+    if (!force && !isAnySourceStale(dataRef.current, Date.now(), STALE_MS)) {
+      return;
+    }
+
+    const controller = new AbortController();
+    inFlightRef.current = controller;
+    setBusy(true);
+    setOffline(false);
+
+    try {
+      const storage = typeof window !== "undefined" ? window.localStorage : null;
+      const result = await syncGitHubTelemetry(dataRef.current, {
+        force,
+        signal: controller.signal,
+        storage,
+      });
+      if (!controller.signal.aborted && result.applied) {
+        dataRef.current = result.data;
+        setData(result.data);
+      }
+      if (result.offline) {
+        setOffline(true);
+      }
+    } catch {
+      // Preserve last valid snapshot silently
+    } finally {
+      if (inFlightRef.current === controller) {
+        inFlightRef.current = null;
+      }
+      setBusy(false);
+    }
   }, []);
 
-  // Group contributions into 7-day columns for calendar grid
-  const weeks = useMemo(() => {
-    const result: GitHubContributionDay[][] = [];
-    for (let i = 0; i < data.contributions.length; i += 7) {
-      result.push(data.contributions.slice(i, i + 7));
-    }
-    return result;
-  }, [data.contributions]);
+  const handleManualRefresh = useCallback(() => {
+    if (busy || cooldownLeft > 0) return;
+    runSync(true);
+    const endsAt = Date.now() + MANUAL_COOLDOWN_MS;
+    setCooldownLeft(Math.ceil(MANUAL_COOLDOWN_MS / 1000));
+    if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current);
+    cooldownTimerRef.current = setInterval(() => {
+      const left = Math.ceil((endsAt - Date.now()) / 1000);
+      if (left <= 0) {
+        setCooldownLeft(0);
+        if (cooldownTimerRef.current) {
+          clearInterval(cooldownTimerRef.current);
+          cooldownTimerRef.current = null;
+        }
+      } else {
+        setCooldownLeft(left);
+      }
+    }, 500);
+  }, [busy, cooldownLeft, runSync]);
 
-  const syncedTime = formatTimeShort(data.syncedAt);
+  // Hydrate validated localStorage cache, observe viewport, interval, visibility & online events
+  useEffect(() => {
+    const hydrateTimer = setTimeout(() => {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        setOffline(true);
+      }
+      try {
+        const cached = readCachedTelemetry(window.localStorage, Date.now(), STALE_MS);
+        if (cached) {
+          dataRef.current = cached.data;
+          setData(cached.data);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }, 0);
+
+    const el = sectionRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.some((e) => e.isIntersecting);
+          isVisibleRef.current = visible;
+          if (visible && !document.hidden) {
+            runSync(false);
+          }
+        },
+        { rootMargin: "200px 0px" },
+      );
+      observer.observe(el);
+    }
+
+    const intervalId = setInterval(() => {
+      if (isVisibleRef.current && !document.hidden && navigator.onLine !== false) {
+        runSync(false);
+      }
+    }, STALE_MS);
+
+    const onVisibility = () => {
+      if (!document.hidden && isVisibleRef.current && navigator.onLine !== false) {
+        runSync(false);
+      }
+    };
+    const onOnline = () => {
+      setOffline(false);
+      if (isVisibleRef.current && !document.hidden) {
+        runSync(false);
+      }
+    };
+    const onOffline = () => {
+      setOffline(true);
+      inFlightRef.current?.abort();
+    };
+
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+
+    return () => {
+      clearTimeout(hydrateTimer);
+      clearInterval(intervalId);
+      if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current);
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      inFlightRef.current?.abort();
+    };
+  }, [runSync]);
+
+  const latestEventDate = data.recentEvents[0]?.createdAt
+    ? formatShortDate(data.recentEvents[0].createdAt)
+    : null;
+  const activeDayText = selectedDay
+    ? `${formatShortDate(selectedDay.date)} · ${selectedDay.count} ${
+        selectedDay.count === 1 ? "contribution" : "contributions"
+      }`
+    : `${data.totalContributions.toLocaleString()} public contributions from ${formatShortDate(
+        data.calendarRange.start,
+      )} to ${formatShortDate(data.calendarRange.end)}.`;
 
   return (
-    <section className="py-20 border-b border-white/[0.06] bg-[#0A0E19]/80">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
-          <div>
-            <p className="text-xs sm:text-sm font-mono uppercase tracking-widest text-cyan-400 mb-2 flex items-center gap-2">
-              <span>OPEN-SOURCE TELEMETRY</span>
-              <span className="h-px w-6 bg-cyan-500/40 inline-block" />
-            </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#F5F7FA] font-[family-name:var(--font-space-grotesk)]">
-              GitHub Engineering Activity
-            </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-[#9CA8BA] max-w-2xl">
-              Live repository contributions, pull requests, and 52-week commit
-              cadence synced with{" "}
-              <span className="font-mono text-cyan-300">@{data.username}</span>.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleSync}
-              disabled={syncing}
-              aria-label="Refresh live GitHub activity"
-              title="Refresh live GitHub activity"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#0F1627] px-3.5 py-2 text-xs font-mono text-gray-300 hover:text-cyan-300 hover:border-cyan-400/40 disabled:opacity-60 transition-all cursor-pointer"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 text-cyan-400 ${
-                  syncing ? "animate-spin" : ""
-                }`}
-              />
-              <span>{syncing ? "Syncing..." : "Sync Live"}</span>
-            </button>
-
-            <a
-              href={data.profileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#141B2B] px-4 py-2 text-xs font-mono font-semibold text-gray-200 hover:text-white hover:border-cyan-400/50 transition-all"
-            >
-              <Github className="h-4 w-4 text-cyan-400" />
-              <span>@{data.username}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-cyan-400" />
-            </a>
-          </div>
+    <section
+      ref={sectionRef}
+      className="band telemetry"
+      id="activity"
+      aria-labelledby="activity-heading"
+    >
+      <div className="telemetry-head">
+        <div>
+          <p className="label">Open-source telemetry</p>
+          <h2 id="activity-heading">GitHub engineering activity</h2>
         </div>
-
-        {/* Main Telemetry Container */}
-        <div className="card-specular rounded-2xl border border-white/[0.08] bg-[#0F1627]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-md space-y-8">
-          {/* Top Stats Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-white/[0.06] bg-[#0A0F1C] p-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#9CA8BA]">
-                  Annual Contributions
-                </span>
-                <Activity className="h-4 w-4 text-cyan-400" />
-              </div>
-              <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-[#F5F7FA] font-[family-name:var(--font-space-grotesk)]">
-                {data.totalContributions.toLocaleString()}
-              </p>
-              <span className="text-[11px] font-mono text-emerald-400">
-                Last 12 months
-              </span>
-            </div>
-
-            <div className="rounded-xl border border-white/[0.06] bg-[#0A0F1C] p-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#9CA8BA]">
-                  Public Repositories
-                </span>
-                <FolderGit2 className="h-4 w-4 text-blue-400" />
-              </div>
-              <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-[#F5F7FA] font-[family-name:var(--font-space-grotesk)]">
-                {data.publicRepos}
-              </p>
-              <span className="text-[11px] font-mono text-gray-400">
-                Web2, Web3 &amp; Tooling
-              </span>
-            </div>
-
-            <div className="rounded-xl border border-white/[0.06] bg-[#0A0F1C] p-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#9CA8BA]">
-                  Active Coding Days
-                </span>
-                <GitCommit className="h-4 w-4 text-emerald-400" />
-              </div>
-              <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-[#F5F7FA] font-[family-name:var(--font-space-grotesk)]">
-                {data.activeDays}
-              </p>
-              <span className="text-[11px] font-mono text-cyan-400">
-                Verified commit days
-              </span>
-            </div>
-
-            <div className="rounded-xl border border-white/[0.06] bg-[#0A0F1C] p-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#9CA8BA]">
-                  Sync Status
-                </span>
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                </span>
-              </div>
-              <p className="mt-1.5 text-lg sm:text-xl font-bold text-emerald-400 font-mono">
-                {data.source === "live" ? "Live Synced" : "Verified Sync"}
-              </p>
-              <span className="text-[11px] font-mono text-gray-400">
-                {syncedTime
-                  ? `Updated ${syncedTime} · ${data.followers} followers`
-                  : `${data.followers} followers on GitHub`}
-              </span>
-            </div>
-          </div>
-
-          {/* Interactive 52-Week Contribution Heatmap */}
-          <div className="rounded-xl border border-white/[0.06] bg-[#080C16] p-4 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <span className="text-xs font-mono text-gray-300">
-                {hoveredDay
-                  ? formatContributionLabel(hoveredDay)
-                  : `${data.totalContributions.toLocaleString()} contributions across 52 weeks`}
-              </span>
-
-              <div className="flex items-center gap-1.5 text-[10px] font-mono text-gray-400">
-                <span>Less</span>
-                {[0, 1, 2, 3, 4].map((lvl) => (
-                  <span
-                    key={lvl}
-                    className={`h-2.5 w-2.5 rounded-[2px] border ${getLevelColor(
-                      lvl
-                    )}`}
-                  />
-                ))}
-                <span>More</span>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto pb-2">
-              <div className="inline-flex gap-[3px] min-w-max">
-                {weeks.map((week, wIdx) => (
-                  <div key={wIdx} className="flex flex-col gap-[3px]">
-                    {week.map((day) => {
-                      const label = formatContributionLabel(day);
-                      return (
-                        <button
-                          key={day.date}
-                          type="button"
-                          onMouseEnter={() => setHoveredDay(day)}
-                          onMouseLeave={() => setHoveredDay(null)}
-                          onFocus={() => setHoveredDay(day)}
-                          title={label}
-                          aria-label={label}
-                          className={`h-[11px] w-[11px] sm:h-[12px] sm:w-[12px] rounded-[2px] border transition-transform hover:scale-125 focus:outline-none focus:ring-1 focus:ring-cyan-400 ${getLevelColor(
-                            day.level
-                          )}`}
-                        />
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Recent Public Events Feed */}
-          <div>
-            <h3 className="text-xs font-mono uppercase tracking-widest text-gray-400 mb-3">
-              Recent Public Commits &amp; Pull Requests
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {data.recentEvents.slice(0, 6).map((ev) => (
-                <a
-                  key={ev.id}
-                  href={ev.url || `https://github.com/${ev.repo}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-start justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#0A0F1C] p-3.5 hover:border-cyan-500/35 hover:bg-[#10182B] transition-all"
-                >
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] border border-white/[0.06]">
-                      {getEventIcon(ev.type)}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-mono font-semibold text-[#F5F7FA] group-hover:text-cyan-300 transition-colors">
-                        {ev.repo}
-                      </p>
-                      <p className="text-[11px] text-[#9CA8BA] truncate mt-0.5">
-                        {ev.actionLabel}
-                      </p>
-                      <div className="mt-1 flex items-center gap-2 text-[10px] font-mono text-gray-500">
-                        <span>{formatDateShort(ev.createdAt)}</span>
-                        {ev.meta && (
-                          <span className="rounded bg-white/[0.05] px-1.5 py-0.5 text-cyan-300/90">
-                            {ev.meta}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-gray-500 group-hover:text-cyan-400 shrink-0 mt-0.5 transition-colors" />
-                </a>
-              ))}
-            </div>
-          </div>
+        <div className="telemetry-controls">
+          <button
+            type="button"
+            className="inline-link"
+            disabled={busy || cooldownLeft > 0 || offline}
+            onClick={handleManualRefresh}
+          >
+            <RefreshCw size={15} className={busy ? "spin" : ""} aria-hidden="true" />
+            {busy
+              ? "Refreshing…"
+              : cooldownLeft > 0
+                ? `Refresh (${cooldownLeft}s)`
+                : "Refresh"}
+          </button>
+          <a
+            className="inline-link"
+            href={data.profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View GitHub ↗
+          </a>
         </div>
       </div>
+
+      <p className="telemetry-meta" role="status" aria-live="polite">
+        <span>{statusHeadline(data, offline)}</span>
+        {latestEventDate && (
+          <>
+            <span className="sep"> · </span>
+            <span>Latest event {latestEventDate}</span>
+          </>
+        )}
+      </p>
+
+      <p className="telemetry-metrics">
+        <strong>{data.totalContributions.toLocaleString()}</strong> contributions ·{" "}
+        <strong>{data.activeDays}</strong> active days ·{" "}
+        <strong>{data.publicRepos}</strong> public repositories ·{" "}
+        <strong>{data.followers}</strong> followers
+      </p>
+
+      <div className="calendar-panel">
+        <div className="calendar-bar">
+          <p className="label" role="status" aria-live="polite">
+            {activeDayText}
+          </p>
+          <div className="calendar-legend" aria-hidden="true">
+            <span className="label">Less</span>
+            {[0, 1, 2, 3, 4].map((lvl) => (
+              <i key={lvl} data-level={lvl} />
+            ))}
+            <span className="label">More</span>
+          </div>
+        </div>
+
+        <div
+          className="calendar-scroll"
+          tabIndex={0}
+          aria-label={`Contribution calendar for ${data.username} from ${data.calendarRange.start} to ${data.calendarRange.end}. Scroll horizontally on smaller screens.`}
+        >
+          <div className="calendar-grid">
+            {data.contributions.map((day) => {
+              const label = `${formatShortDate(day.date)}: ${day.count} ${
+                day.count === 1 ? "contribution" : "contributions"
+              }`;
+              return (
+                <button
+                  key={day.date}
+                  type="button"
+                  data-level={day.level}
+                  aria-label={label}
+                  title={label}
+                  aria-pressed={selectedDay?.date === day.date}
+                  onMouseEnter={() => setSelectedDay(day)}
+                  onFocus={() => setSelectedDay(day)}
+                  onClick={() => setSelectedDay(day)}
+                />
+              );
+            })}
+          </div>
+        </div>
+        <p className="sr-only">
+          Summary: {data.totalContributions} public contributions across {data.activeDays}{" "}
+          active days between {data.calendarRange.start} and {data.calendarRange.end}.{" "}
+          {data.publicRepos} public repositories.
+        </p>
+        <p className="label" style={{ marginTop: "10px", fontSize: "11px" }}>
+          Calendar: {data.sources.calendar.provider} · {describeSource(data.sources.calendar)}
+        </p>
+      </div>
+
+      {data.recentEvents.length > 0 && (
+        <ul className="event-list">
+          {data.recentEvents.slice(0, 6).map((ev) => (
+            <li key={ev.id}>
+              <a
+                className="event"
+                href={ev.url || data.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <time className="label" dateTime={ev.createdAt}>
+                  {formatShortDate(ev.createdAt)}
+                </time>
+                <span className="event-action">
+                  {ev.actionLabel}
+                  {ev.meta ? ` (${ev.meta})` : ""}
+                </span>
+                <span className="event-repo">{ev.repo}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <details className="source-details">
+        <summary>Source status &amp; notes</summary>
+        <ul>
+          <li>
+            <strong>Profile</strong> ({data.sources.profile.provider}):{" "}
+            {describeSource(data.sources.profile)}
+          </li>
+          <li>
+            <strong>Public events</strong> ({data.sources.events.provider}):{" "}
+            {describeSource(data.sources.events)}
+          </li>
+          <li>
+            <strong>Contribution calendar</strong> ({data.sources.calendar.provider}):{" "}
+            {describeSource(data.sources.calendar)}
+          </li>
+        </ul>
+        <p>
+          Public GitHub events may be delayed and exclude private repositories.
+          Repository counts represent public repositories, not completed projects.
+          Push events are not treated as commit counts. Validated public responses
+          are cached locally in your browser for 15 minutes.
+        </p>
+      </details>
     </section>
   );
 }

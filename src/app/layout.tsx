@@ -1,31 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { siteConfig } from "@/data/siteConfig";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { PersonJsonLd, WebSiteJsonLd, ProfilePageJsonLd } from "@/components/seo/JsonLd";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
+import { PersonJsonLd, WebSiteJsonLd } from "@/components/seo/JsonLd";
 
 export const viewport: Viewport = {
-  themeColor: "#080B12",
+  themeColor: "#101010",
   width: "device-width",
   initialScale: 1,
 };
@@ -61,10 +43,10 @@ export const metadata: Metadata = {
     siteName: `${siteConfig.name} (${siteConfig.brand})`,
     images: [
       {
-        url: "/images/brand/software-devops-logo.jpg",
-        width: 1024,
-        height: 1024,
-        alt: `${siteConfig.name} — ${siteConfig.brand}`,
+        url: `${siteConfig.domain.current}/og/default.png`,
+        width: 1200,
+        height: 630,
+        alt: `${siteConfig.name} — ${siteConfig.role}`,
       },
     ],
   },
@@ -73,12 +55,12 @@ export const metadata: Metadata = {
     title: siteConfig.seo.defaultTitle,
     description: siteConfig.seo.defaultDescription,
     creator: "@AbdulganiyyuMM",
-    images: ["/images/brand/software-devops-logo.jpg"],
+    images: [`${siteConfig.domain.current}/og/default.png`],
   },
   alternates: {
     canonical: siteConfig.domain.current,
     types: {
-      "application/rss+xml": "/feed.xml",
+      "application/rss+xml": `${siteConfig.domain.current}/feed.xml`,
     },
   },
   verification: {
@@ -92,23 +74,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} dark`}
-    >
-      <head>
+    <html lang="en" className={GeistSans.variable}>
+      <body>
+        <a href="#content" className="skip">
+          Skip to content
+        </a>
         <PersonJsonLd />
         <WebSiteJsonLd />
-        <ProfilePageJsonLd />
-      </head>
-      <body className="flex min-h-screen flex-col bg-[#080B12] text-[#F5F7FA] antialiased selection:bg-cyan-500/20 selection:text-cyan-300">
-        {/* Subtle background effects */}
-        <div className="fixed inset-0 pointer-events-none z-[-1] bg-grid-pattern opacity-70" />
-        <div className="fixed top-0 left-1/2 -translate-x-1/2 pointer-events-none z-[-1] h-[550px] w-full max-w-7xl ambient-glow-blue opacity-50" />
-        <div className="fixed top-1/4 right-0 pointer-events-none z-[-1] h-[400px] w-[500px] ambient-glow-cyan opacity-40" />
-
         <Navbar />
-        <main className="flex-1">{children}</main>
+        <main id="content" tabIndex={-1}>
+          {children}
+        </main>
         <Footer />
       </body>
     </html>

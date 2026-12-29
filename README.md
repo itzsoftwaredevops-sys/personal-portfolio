@@ -20,8 +20,8 @@ Engineered with **Next.js (App Router)**, **React**, **TypeScript**, and **Tailw
 
 - **Framework:** Next.js (App Router, Server Components & Static Prerendering)
 - **Language:** TypeScript (Strict typing & explicit interfaces)
-- **Styling:** Tailwind CSS (Utility-first with dark-mode aesthetic: `#080B12`, `#101522`, `#141B2B`)
-- **Typography:** Space Grotesk (Headings), Inter (Interface), JetBrains Mono (Code/Metadata)
+- **Styling:** Tailwind CSS and custom styles in `src/app/globals.css`
+- **Typography:** Geist Sans (self-hosted) and system monospace
 - **Icons:** Lucide React & Handcrafted SVG Brand Icons
 - **SEO & Schema:** Schema.org JSON-LD (Person, ProfilePage, WebSite, Breadcrumbs, BlogPosting)
 - **Syndication:** RSS 2.0 Feed (`/feed.xml`), XML Sitemap (`/sitemap.xml`), Robots (`/robots.txt`)
@@ -44,7 +44,7 @@ Engineered with **Next.js (App Router)**, **React**, **TypeScript**, and **Tailw
 │   │   ├── projects/       # Complete engineering portfolio with category filters
 │   │   │   └── [slug]/     # Dynamic technical case study pages
 │   │   ├── feed.xml/       # Auto-generated RSS 2.0 feed
-│   │   ├── globals.css     # Dark-mode theme variables, grid background, ambient glow
+│   │   ├── globals.css     # Theme, typography, layout and responsive styles
 │   │   ├── layout.tsx      # Root layout with Navbar, Footer, and Schema JSON-LD
 │   │   ├── page.tsx        # High-impact engineering home page
 │   │   ├── robots.ts       # Dynamic robots.txt generation
@@ -52,7 +52,7 @@ Engineered with **Next.js (App Router)**, **React**, **TypeScript**, and **Tailw
 │   ├── components/
 │   │   ├── layout/         # Responsive Navbar & Footer
 │   │   ├── seo/            # Schema.org structured data components (Person, WebSite, etc.)
-│   │   └── ui/             # Badges, ProjectCards, ContactForm, SectionHeadings, Icons
+│   │   └── ui/             # Editorial headings, filters, project cards, contact form, icons
 │   └── data/               # Centralized data layer (Zero duplication, easy updates)
 │       ├── achievements.ts # Verifiable rankings & metrics
 │       ├── blog.ts         # Authentic engineering deep dives & case studies
@@ -86,28 +86,24 @@ The website embeds valid Schema.org metadata:
 
 ### Google Search Console Verification Steps
 1. Navigate to [Google Search Console](https://search.google.com/search-console/).
-2. Add a new **URL prefix** property with your deployed URL (e.g., `https://personal-portfolio-itzsoftwaredevops.vercel.app` or your custom domain).
+2. Add a new **URL prefix** property with your deployed URL (e.g., `https://abdulganiyyu-dev.web.app` or your custom domain).
 3. Verify ownership using the HTML tag or DNS TXT record method.
-4. Under **Sitemaps**, submit: `https://your-domain/sitemap.xml`.
+4. Under **Sitemaps**, submit: `https://abdulganiyyu-dev.web.app/sitemap.xml`.
 5. Under **URL Inspection**, enter your homepage and request indexing.
 
 ---
 
-## 🌐 Custom Domain Setup (Vercel)
+## Hosting and design
 
-1. Open your project on the [Vercel Dashboard](https://vercel.com).
-2. Go to **Settings** → **Domains**.
-3. Add your preferred domain (recommended: `abdulganiyyu.com` or `abdulganiyyu.dev`).
-4. Follow the DNS instructions to add an `A` record (`76.76.21.21`) or `CNAME` (`cname.vercel-dns.com`).
-5. Update `siteConfig.domain.current` in `src/data/siteConfig.ts` to reflect your new custom domain.
+The static export in `out/` targets the existing Firebase Hosting site. Preserve clean URLs, the ownership verification files in `public/` and the origin in `src/data/siteConfig.ts`. The production build does not deploy.
 
----
+The homepage displays the first four featured entries in `src/data/projects.ts`. Each project has a short pitch and a separate case study. The three WebP files in `public/forms/` are original geometric studies. Visitors choose the next figure manually. GitHub activity uses a dated local snapshot until the visitor requests a refresh.
 
 ## 💻 Local Development & Verification
 
 ```bash
 # Install dependencies
-npm install
+npm ci
 
 # Run development server
 npm run dev

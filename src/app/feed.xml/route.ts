@@ -10,7 +10,7 @@ export async function GET() {
   <channel>
     <title>${siteConfig.name} - Engineering Insights</title>
     <link>${siteConfig.domain.current}/blog</link>
-    <description>${siteConfig.seo.defaultDescription}</description>
+    <description><![CDATA[${siteConfig.seo.defaultDescription}]]></description>
     <language>en-US</language>
     <atom:link href="${siteConfig.domain.current}/feed.xml" rel="self" type="application/rss+xml"/>
     ${blogPosts
