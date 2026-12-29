@@ -26,7 +26,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: "building-vericred-decentralized-academic-credential-verification",
     title: "Building VeriCred: Engineering a Decentralized Academic Credential Verification Network",
-    tagline: "How cryptographic hashing, RFC 8785 canonical JSON, and Ethereum Sepolia eliminate credential fraud.",
+    tagline: "How a credential verification prototype uses canonical JSON, hashing and a proposed Ethereum Sepolia registry.",
     excerpt:
       "A deep technical breakdown of VeriCred's architecture: exploring deterministic 4-stage verification, hybrid relational and on-chain registries, secure backend relayers, and state machine lifecycle management.",
     category: "Blockchain and Web3",
@@ -56,7 +56,7 @@ While storing certificates on a blockchain is often proposed as a solution, naiv
 2. **Excessive gas overhead** by writing full certificate records instead of compact cryptographic proofs.
 3. **Non-deterministic serialization**, where whitespace changes or differing JSON key orders produce mismatched cryptographic digests for the same certificate data.
 
-VeriCred was engineered as a self-directed research project to address these challenges with an architecture combining relational data stores, canonical JSON serialization, and immutable cryptographic proofs on Ethereum Sepolia.
+I designed VeriCred as an independent research project. This article describes the proposed architecture, including the intended Ethereum Sepolia integration.
 
 ---
 
@@ -67,7 +67,7 @@ VeriCred splits concerns strictly into two layers:
 - **Off-Chain Relational Store (PostgreSQL + Prisma ORM):** Manages institution registration, administrative roles, private student metadata, issuing audit logs, and search indexing.
 - **On-Chain Proof Anchor (Ethereum Sepolia):** A minimal Solidity smart contract registry that stores only deterministic 32-byte hashes (\`bytes32\`), issuing timestamp, issuing authority public address, and current lifecycle state.
 
-This model preserves student privacy: the public ledger contains only uninvertible cryptographic hashes.
+The design keeps student records off the public ledger. The registry still exposes a digest and transaction metadata, so the underlying records need separate access controls.
 
 \`\`\`
 [Academic Institution] 
@@ -160,8 +160,6 @@ End users and registrars do not need direct cryptocurrency wallets to issue cred
     tableOfContents: [
       { id: "serialization-trap", title: "The Serialization Trap in Cryptography" },
       { id: "anatomy-of-rfc-8785", title: "Anatomy of RFC 8785 JCS" },
-      { id: "implementation-patterns", title: "Implementation Patterns Across JS and Python" },
-      { id: "production-considerations", title: "Production Considerations & Edge Cases" },
     ],
     content: `## The Serialization Trap in Cryptography
 
@@ -184,7 +182,7 @@ Semantically, Object A and Object B represent the identical record. However, sta
 ## Anatomy of RFC 8785 JCS
 
 RFC 8785 (JSON Canonicalization Scheme) specifies deterministic rules:
-- **Lexicographical Key Sorting:** Keys are sorted by Unicode code point values.
+- **Lexicographical Key Sorting:** Keys are ordered by their UTF-16 code units.
 - **Strict Number Formatting:** Exponents and decimals are normalized.
 - **Whitespace Elimination:** No spaces, tabs, or newlines between structural characters.
 - **UTF-8 Byte Encoding:** Deterministic byte stream for direct ingestion into SHA-256 or Keccak-256 hash functions.
@@ -211,7 +209,6 @@ Applying RFC 8785 ensures that regardless of whether the encoder runs in a Node.
       { id: "triage-framework", title: "The 3-Step Triage Framework" },
       { id: "solving-ci-cd", title: "Rescuing Broken CI/CD Workflows" },
       { id: "maintainer-first-prs", title: "Engineering Maintainer-Friendly Pull Requests" },
-      { id: "conclusion", title: "Conclusion: Velocity with Engineering Discipline" },
     ],
     content: `## The 7-Day Sprint Challenge
 

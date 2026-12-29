@@ -5,7 +5,9 @@ interface PersonJsonLdProps {
   url?: string;
 }
 
-export function PersonJsonLd({ url = siteConfig.domain.current }: PersonJsonLdProps) {
+export function PersonJsonLd({
+  url = siteConfig.domain.current,
+}: PersonJsonLdProps) {
   const schema = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -15,13 +17,13 @@ export function PersonJsonLd({ url = siteConfig.domain.current }: PersonJsonLdPr
     url: url,
     image: `${url}/images/brand/software-devops-logo.jpg`,
     email: `mailto:${siteConfig.email}`,
-    jobTitle: siteConfig.headline,
+    jobTitle: siteConfig.role,
     description: siteConfig.bio,
     nationality: {
       "@type": "Country",
       name: siteConfig.location,
     },
-    alumniOf: {
+    affiliation: {
       "@type": "EducationalOrganization",
       name: "Federal University Dutse (FUD)",
     },
@@ -29,7 +31,6 @@ export function PersonJsonLd({ url = siteConfig.domain.current }: PersonJsonLdPr
       siteConfig.socials.github,
       siteConfig.socials.twitter,
       siteConfig.socials.telegram,
-      siteConfig.socials.whatsappLink,
     ].filter(Boolean),
     knowsAbout: [
       "Software Engineering",
@@ -37,6 +38,9 @@ export function PersonJsonLd({ url = siteConfig.domain.current }: PersonJsonLdPr
       "Smart Contracts",
       "Solidity",
       "Ethereum",
+      "Stellar",
+      "Soroban",
+      "AI Agent Governance",
       "Full-Stack Web Development",
       "TypeScript",
       "React",
@@ -60,7 +64,9 @@ interface WebSiteJsonLdProps {
   url?: string;
 }
 
-export function WebSiteJsonLd({ url = siteConfig.domain.current }: WebSiteJsonLdProps) {
+export function WebSiteJsonLd({
+  url = siteConfig.domain.current,
+}: WebSiteJsonLdProps) {
   const schema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -86,13 +92,15 @@ interface ProfilePageJsonLdProps {
   url?: string;
 }
 
-export function ProfilePageJsonLd({ url = siteConfig.domain.current }: ProfilePageJsonLdProps) {
+export function ProfilePageJsonLd({
+  url = siteConfig.domain.current,
+}: ProfilePageJsonLdProps) {
   const schema = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     "@id": `${url}/#profilepage`,
     url: url,
-    name: `${siteConfig.name} - Professional Digital Headquarters`,
+    name: `${siteConfig.name} - Software Engineer`,
     mainEntity: {
       "@id": `${url}/#person`,
     },
@@ -145,23 +153,18 @@ export function ArticleJsonLd({
   datePublished,
   tags,
 }: ArticleJsonLdProps) {
+  const base = siteConfig.domain.current;
   const schema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: title,
     description: description,
     url: url,
+    image: `${base}/og/default.png`,
     datePublished: datePublished,
     dateModified: datePublished,
-    author: {
-      "@type": "Person",
-      name: siteConfig.name,
-      url: siteConfig.domain.current,
-    },
-    publisher: {
-      "@type": "Person",
-      name: siteConfig.name,
-    },
+    author: { "@id": `${base}/#person` },
+    publisher: { "@id": `${base}/#person` },
     keywords: tags.join(", "),
     mainEntityOfPage: {
       "@type": "WebPage",

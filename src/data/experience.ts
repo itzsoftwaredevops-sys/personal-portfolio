@@ -57,6 +57,8 @@ export const experiences: ExperienceItem[] = [
       "RDBMS",
       "Machine Learning Fundamentals",
     ],
+    verifiedReference: "SIWES Industrial Training Repository",
+    verifiedReferenceUrl: "https://github.com/itzsoftwaredevops-sys/siwes-crai-lab-2026",
   },
   {
     id: "stellar-open-source",
@@ -69,6 +71,7 @@ export const experiences: ExperienceItem[] = [
       "Active open-source contributor across Drips Stellar Waves 9, 10, and 11, achieving a 100% completion rate by resolving 105 out of 105 assigned issues (20/20 in Wave 9, 45/45 in Wave 10, 40/40 in Wave 11) and earning 21,800 all-time points across 18+ community repositories.",
     bulletPoints: [
       "Resolved 105 assigned issues across three consecutive 7-day sprints (Wave 9: 20/20, 3,600 pts; Wave 10: 45/45, 7,650 pts; Wave 11: 40/40, 10,550 pts).",
+      "Separately verified via public GitHub Search API (29 Dec 2026): 131 merged pull requests authored across 33 external ecosystem repositories (assigned sprint issues and merged PRs are tracked separately).",
       "Contributed across frontends, backends, Soroban/smart contract interfaces, escrow systems, and CI/CD automation pipelines.",
       "Hardened failing GitHub Actions workflows, resolved package dependency discrepancies, and configured automated test runs.",
       "Adhered to strict maintainer review standards with reproducible tests and atomic, well-documented pull requests across 18+ ecosystem repositories.",
