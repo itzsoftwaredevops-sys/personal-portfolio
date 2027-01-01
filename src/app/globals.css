@@ -117,8 +117,6 @@ small {
 .inline-link,
 .button,
 .availability,
-.forms figcaption,
-.circle,
 .band-title,
 .work-name,
 .work-links,
@@ -174,15 +172,11 @@ small {
   letter-spacing: -0.025em;
   border-radius: 40px;
 }
-.talk,
-.circle {
-  border: 1px solid #50504e;
-}
 .talk {
+  border: 1px solid #50504e;
   padding: 10px 19px;
 }
-.talk:hover,
-.circle:hover {
+.talk:hover {
   background: var(--ink);
   color: var(--paper);
   border-color: var(--ink);
@@ -252,48 +246,6 @@ small {
   letter-spacing: -0.02em;
   font-size: 15px;
   font-weight: 500;
-}
-.forms {
-  justify-self: end;
-  width: 94%;
-  position: relative;
-}
-.forms img {
-  width: 100%;
-  height: auto;
-  animation: appear 0.5s ease-out;
-}
-@keyframes appear {
-  from {
-    opacity: 0.3;
-    transform: translateY(4px);
-  }
-}
-.forms figcaption {
-  margin-top: 16px;
-  justify-content: center;
-  gap: 16px;
-}
-.forms .label {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 11px;
-  letter-spacing: 0.07em;
-  justify-content: center;
-  min-width: 190px;
-}
-.forms i {
-  width: 22px;
-  height: 1px;
-  background: #757571;
-}
-.circle {
-  width: 42px;
-  height: 42px;
-  justify-content: center;
-  border-radius: 50%;
-  border-color: #424240;
 }
 .band,
 .end,
@@ -574,12 +526,6 @@ small {
   .intro {
     max-width: 95%;
   }
-  .forms {
-    width: 97%;
-  }
-  .forms figcaption {
-    gap: 9px;
-  }
   .end-top {
     grid-template-columns: 1.6fr 1.4fr auto;
     gap: 20px;
@@ -657,23 +603,8 @@ small {
     font-size: 14px;
     gap: 6px;
   }
-  .forms {
-    max-width: 400px;
-    width: 93%;
-    margin: 42px auto 0;
-  }
   .label {
     font-size: 10px;
-  }
-  .circle {
-    width: 42px;
-    height: 42px;
-  }
-  .forms .label {
-    font-size: 10px;
-    min-width: 0;
-    letter-spacing: 0.05em;
-    gap: 7px;
   }
   .band-title {
     margin-bottom: 24px;
@@ -963,12 +894,6 @@ form [role="status"] {
   }
   .availability {
     gap: 9px;
-  }
-  .forms {
-    width: 100%;
-  }
-  .forms i {
-    width: 12px;
   }
   .end-top {
     column-gap: 12px;
