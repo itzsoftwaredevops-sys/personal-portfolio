@@ -2,46 +2,29 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import styles from "./Portraits.module.css";
 
-const forms = ["Twisted torus", "Trefoil knot", "Harmonic loop"];
+const photos = ["black", "cream", "white", "black"];
 
 export function Forms() {
-  const [index, setIndex] = useState(0);
-  const step = (delta: number) =>
-    setIndex((n) => (n + delta + forms.length) % forms.length);
+  const [paused, setPaused] = useState(false);
   return (
-    <figure className="forms" aria-label="Geometric studies">
-      <Image
-        key={index}
-        width={1200}
-        height={1100}
-        src={`/forms/${index}.webp`}
-        alt={`Silver fins arranged in a ${forms[index].toLowerCase()}`}
-        loading={index === 0 ? "eager" : "lazy"}
-        fetchPriority={index === 0 ? "high" : "auto"}
-      />
-      <figcaption>
-        <button
-          className="circle"
-          type="button"
-          onClick={() => step(-1)}
-          aria-label="Previous sculpture"
-        >
-          <ArrowLeft size={17} />
-        </button>
-        <span className="label" aria-live="polite" aria-atomic="true">
-          Fig. 0{index + 1} <i /> {forms[index]}
-        </span>
-        <button
-          className="circle"
-          type="button"
-          onClick={() => step(1)}
-          aria-label="Next sculpture"
-        >
-          <ArrowRight size={17} />
-        </button>
-      </figcaption>
+    <figure className={styles.frame} aria-label="Portraits of Abdulganiyyu Mustapha Muhammad">
+      <button type="button" className={styles.switch} data-paused={paused}
+        aria-label={paused ? "Resume portraits" : "Pause portraits"}
+        onClick={() => setPaused(value => !value)} />
+      <div className={styles.mask}>
+        <div className={styles.track}>
+          {photos.map((photo, i) => (
+            <div key={i} aria-hidden={i !== 0}>
+              <Image src={`/portraits/${photo}.webp`} unoptimized
+                alt={i === 0 ? "Abdulganiyyu Mustapha Muhammad" : ""}
+                width={i === 1 ? 1122 : 1086} height={i === 1 ? 1402 : 1448}
+                loading="eager" fetchPriority={i === 0 ? "high" : "low"} />
+            </div>
+          ))}
+        </div>
+      </div>
     </figure>
   );
 }

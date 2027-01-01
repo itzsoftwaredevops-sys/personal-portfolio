@@ -30,8 +30,28 @@ const errors = [];
 const warnings = [];
 
 // 1. Required technical files
-for (const f of ["robots.txt", "sitemap.xml", "feed.xml", "404.html", "google946b50a9381c0964.html", "googlec4f8a539da09158f.html"]) {
+for (const f of [
+  "robots.txt",
+  "sitemap.xml",
+  "feed.xml",
+  "404.html",
+  "google946b50a9381c0964.html",
+  "googlec4f8a539da09158f.html",
+  "BingSiteAuth.xml",
+  "favicon.ico",
+  "icon.png",
+  "apple-icon.png",
+  "portraits/black.webp",
+  "portraits/cream.webp",
+  "portraits/white.webp",
+]) {
   if (!fs.existsSync(path.join(OUT_DIR, f))) errors.push(`Missing out/${f}`);
+}
+if (fs.existsSync(path.join(OUT_DIR, "forms"))) {
+  errors.push("Superseded out/forms directory should not exist");
+}
+if (fs.existsSync(path.join(OUT_DIR, "icon.svg"))) {
+  errors.push("Superseded out/icon.svg should not exist");
 }
 
 const sitemap = fs.readFileSync(path.join(OUT_DIR, "sitemap.xml"), "utf8");
@@ -94,6 +114,26 @@ for (const loc of locs) {
     }
   }
 
+  // Icon link checks (only new emblem icons should be emitted)
+  const iconTags = [...html.matchAll(/<link[^>]+rel="(?:icon|apple-touch-icon)"[^>]*>/gi)].map((m) => m[0]);
+  const iconHrefs = iconTags
+    .map((tag) => (tag.match(/href="([^"]+)"/i) || [])[1] || "")
+    .filter(Boolean);
+  if (iconHrefs.some((h) => h.includes("icon.svg"))) {
+    errors.push(`${loc}: legacy icon.svg link found -> ${iconHrefs.join(", ")}`);
+  }
+  for (const requiredIcon of ["/favicon.ico", "/icon.png", "/apple-icon.png"]) {
+    if (!iconHrefs.some((h) => h.split("?")[0] === requiredIcon)) {
+      errors.push(`${loc}: missing icon link for ${requiredIcon} (found: ${iconHrefs.join(", ")})`);
+    }
+  }
+  for (const href of iconHrefs) {
+    const clean = href.split("?")[0];
+    if (clean.startsWith("/") && !checkFileExists(clean)) {
+      errors.push(`${loc}: icon href missing in out/ -> ${href}`);
+    }
+  }
+
   // JSON-LD parse check
   const ldMatches = [...html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
   if (ldMatches.length === 0) warnings.push(`${loc}: no JSON-LD scripts`);
@@ -120,8 +160,9 @@ for (const loc of locs) {
       continue;
     }
     if (href.startsWith("/")) {
-      const [pOnly, frag] = href.split("#");
-      if (pOnly.startsWith("/_next/") || pOnly === "/feed.xml" || pOnly === "/sitemap.xml" || pOnly === "/robots.txt" || pOnly.startsWith("/icon") || pOnly.startsWith("/favicon")) {
+      const [pathWithQuery, frag] = href.split("#");
+      const pOnly = pathWithQuery.split("?")[0];
+      if (pOnly.startsWith("/_next/") || pOnly === "/feed.xml" || pOnly === "/sitemap.xml" || pOnly === "/robots.txt" || pOnly.startsWith("/icon") || pOnly.startsWith("/favicon") || pOnly.startsWith("/apple-icon")) {
         continue;
       }
       if (/\.(webp|png|jpg|jpeg|svg|woff2|ico)$/i.test(pOnly)) {

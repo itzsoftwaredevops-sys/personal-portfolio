@@ -97,7 +97,7 @@ The website embeds valid Schema.org metadata:
 
 The static export in `out/` targets the existing Firebase Hosting site. Preserve clean URLs, the ownership verification files in `public/` and the origin in `src/data/siteConfig.ts`. The production build does not deploy.
 
-The homepage displays the first four featured entries in `src/data/projects.ts`. Each project has a short pitch and a separate case study. The three WebP files in `public/forms/` are original geometric studies. Visitors choose the next figure manually. GitHub activity uses a dated local snapshot until the visitor requests a refresh.
+The homepage displays the first four featured entries in `src/data/projects.ts`. Each project has a short pitch and a separate case study. The three portrait WebP files in `public/portraits/` rotate automatically every five seconds inside a stationary circular frame, with a keyboard-accessible pause/resume control and `prefers-reduced-motion` support. GitHub activity starts from a dated local snapshot and refreshes automatically when visible (plus on manual request).
 
 ## 💻 Local Development & Verification
 
