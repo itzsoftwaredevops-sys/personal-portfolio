@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
@@ -34,13 +35,7 @@ export function Navbar() {
           aria-label={siteConfig.name + " — Home"}
           onClick={close}
         >
-          <svg viewBox="0 0 64 36" width="54" aria-hidden="true">
-            <path
-              fillRule="evenodd"
-              fill="currentColor"
-              d="M0 34 16 2h8l3 21 9-21h7l2 18L55 2h7l2 32h-8l-1-17-10 17h-6l-2-17-7 17H20l-1-7h-7L9 34zm15-14h4l-1-7Z"
-            />
-          </svg>
+          <Image src="/icon.png" alt="" width={54} height={54} unoptimized loading="eager" />
         </Link>
         <div className="nav-actions">
           <Link className="talk" href="/contact" onClick={close}>
