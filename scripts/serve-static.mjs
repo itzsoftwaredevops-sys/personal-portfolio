@@ -2,9 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-
-const OUT_DIR = path.resolve(process.cwd(), "out");
-const PORT = Number(process.env.PORT || 4173);
+import { parseCliArgs } from "./hosting-lib.mjs";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -24,61 +22,112 @@ const MIME = {
   ".ico": "image/x-icon",
 };
 
-function isContained(candidate) {
-  const resolved = path.resolve(candidate);
-  return resolved === OUT_DIR || resolved.startsWith(OUT_DIR + path.sep);
+function isContained(candidate, rootDir) {
+  const rel = path.relative(rootDir, candidate);
+  if (!rel) return true;
+  if (rel.startsWith("..") || path.isAbsolute(rel)) return false;
+  return true;
 }
 
-export function resolveStaticFile(urlPath) {
+function isRealContainedFile(candidate, realRoot) {
+  try {
+    const st = fs.lstatSync(candidate);
+    if (st.isSymbolicLink() || !st.isFile()) return null;
+    const real = fs.realpathSync(candidate);
+    if (!isContained(real, realRoot)) return null;
+    return real;
+  } catch {
+    return null;
+  }
+}
+
+export function resolveStaticFile(urlPath, outDir = path.resolve(process.cwd(), "out")) {
+  let realRoot;
+  try {
+    const rootStat = fs.lstatSync(outDir);
+    if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) return null;
+    realRoot = fs.realpathSync(outDir);
+  } catch {
+    return null;
+  }
+
   let clean;
   try {
     clean = decodeURIComponent(String(urlPath || "/").split("?")[0].split("#")[0]);
   } catch {
     return null;
   }
-  if (!clean.startsWith("/") || clean.includes("\0")) return null;
+  if (!clean.startsWith("/") || clean.includes("\0") || clean.includes("\\")) return null;
+
   if (clean === "/") {
-    const rootIndex = path.join(OUT_DIR, "index.html");
-    return fs.existsSync(rootIndex) ? rootIndex : null;
+    return isRealContainedFile(path.join(realRoot, "index.html"), realRoot);
   }
 
-  const base = path.resolve(OUT_DIR, "." + clean);
-  if (!isContained(base)) return null;
+  // Never allow path traversal segments even before path.resolve
+  const rawSegments = clean.split("/");
+  if (rawSegments.some((seg) => seg === ".." || seg === ".")) return null;
 
-  if (fs.existsSync(base) && fs.statSync(base).isFile()) return base;
+  const base = path.resolve(realRoot, "." + clean);
+  if (!isContained(base, realRoot)) return null;
 
-  const htmlCandidate = base + ".html";
-  if (isContained(htmlCandidate) && fs.existsSync(htmlCandidate) && fs.statSync(htmlCandidate).isFile()) {
-    return htmlCandidate;
-  }
+  const literal = isRealContainedFile(base, realRoot);
+  if (literal) return literal;
 
-  const idxCandidate = path.join(base, "index.html");
-  if (isContained(idxCandidate) && fs.existsSync(idxCandidate) && fs.statSync(idxCandidate).isFile()) {
-    return idxCandidate;
-  }
+  const htmlCandidate = isRealContainedFile(`${base}.html`, realRoot);
+  if (htmlCandidate) return htmlCandidate;
+
+  const idxCandidate = isRealContainedFile(path.join(base, "index.html"), realRoot);
+  if (idxCandidate) return idxCandidate;
 
   return null;
 }
 
-const server = http.createServer((req, res) => {
-  const file = resolveStaticFile(req.url || "/");
-  if (file) {
-    const ext = path.extname(file).toLowerCase();
-    res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
-    fs.createReadStream(file).pipe(res);
-    return;
-  }
-  const notFound = path.join(OUT_DIR, "404.html");
-  res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
-  if (fs.existsSync(notFound)) {
-    fs.createReadStream(notFound).pipe(res);
-  } else {
-    res.end("Not found");
-  }
-});
+export function createStaticServer({ outDir = path.resolve(process.cwd(), "out") } = {}) {
+  const realRoot = fs.realpathSync(path.resolve(outDir));
+  const server = http.createServer((req, res) => {
+    const file = resolveStaticFile(req.url || "/", realRoot);
+    if (file) {
+      const ext = path.extname(file).toLowerCase();
+      res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
+      fs.createReadStream(file).pipe(res);
+      return;
+    }
+    const notFound = isRealContainedFile(path.join(realRoot, "404.html"), realRoot);
+    res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+    if (notFound) {
+      fs.createReadStream(notFound).pipe(res);
+    } else {
+      res.end("Not found");
+    }
+  });
+  return { server, realRoot };
+}
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  server.listen(PORT, "127.0.0.1", () => {
-    console.log(`Static clean-URL preview serving out/ at http://127.0.0.1:${PORT}`);
+  const args = parseCliArgs(process.argv.slice(2));
+  const outDir = path.resolve(
+    typeof args.out === "string"
+      ? args.out
+      : process.env.OUT_DIR || path.join(process.cwd(), "out"),
+  );
+  const port = Number(typeof args.port === "string" ? args.port : process.env.PORT || 4173);
+  const host = typeof args.host === "string" ? args.host : "127.0.0.1";
+  if (!["127.0.0.1", "localhost", "::1"].includes(host)) {
+    console.error(`Refusing non-loopback host: ${host}`);
+    process.exit(1);
+  }
+
+  const { server, realRoot } = createStaticServer({ outDir });
+  server.listen(port, host, () => {
+    const addr = server.address();
+    const actualPort = typeof addr === "object" && addr ? addr.port : port;
+    const hostDisplay = host === "::1" ? "[::1]" : host;
+    console.log(
+      JSON.stringify({
+        event: "listening",
+        url: `http://${hostDisplay}:${actualPort}`,
+        servedRoot: realRoot,
+      }),
+    );
   });
 }
