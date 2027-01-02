@@ -95,7 +95,7 @@ The website embeds valid Schema.org metadata:
 
 ## Hosting and design
 
-The static export in `out/` targets the existing Firebase Hosting site. Preserve clean URLs, the ownership verification files in `public/` and the origin in `src/data/siteConfig.ts`. The production build does not deploy.
+The static export in `out/` is **raw** and targets the existing Firebase Hosting site. On Windows, `next build` may emit nested RSC payload paths that must be packaged into a separate verified candidate before hosting. **Do not** run `firebase deploy` directly against raw `out/` from the repo root (repo `firebase.json` still points to raw `out/`). See [docs/hosting-packaging.md](docs/hosting-packaging.md) for `npm run release:prepare`, `npm run package:hosting`, `npm run verify:hosting`, and `npm run qa:hosting`. Preserve clean URLs, the ownership verification files in `public/`, and the origin in `src/data/siteConfig.ts`. None of the scripts in this repository deploy.
 
 The homepage displays the first four featured entries in `src/data/projects.ts`. Each project has a short pitch and a separate case study. The three portrait WebP files in `public/portraits/` rotate automatically every five seconds inside a stationary circular frame, with a keyboard-accessible pause/resume control and `prefers-reduced-motion` support. GitHub activity starts from a dated local snapshot and refreshes automatically when visible (plus on manual request).
 
